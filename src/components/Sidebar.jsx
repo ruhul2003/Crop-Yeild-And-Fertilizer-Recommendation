@@ -113,8 +113,8 @@ export default function Sidebar({
         </nav>
       </div>
 
-      {/* Bottom Section: Eco Card + Social Icons */}
-      <div className="relative z-10 space-y-4 pt-6">
+      {/* Bottom Section: Eco Card */}
+      <div className="relative z-10 pt-6">
         <div className="overflow-hidden rounded-2xl border border-emerald-500/25 bg-gradient-to-br from-emerald-600/15 via-emerald-800/15 to-emerald-950/30 p-4 backdrop-blur-md dark:from-[#17482b]/85 dark:via-[#10321f]/85 dark:to-[#0a2015]/95">
           <div className="space-y-0.5 text-base font-semibold leading-snug text-slate-800 dark:text-white">
             <p>Greener</p>
@@ -127,51 +127,6 @@ export default function Sidebar({
           <p className="mt-2 text-xs text-slate-500 dark:text-emerald-200/60">
             Precision nutrients, less waste.
           </p>
-        </div>
-
-        <div className="flex items-center justify-start gap-2.5 px-1">
-          <a
-            href="#github"
-            onClick={(e) => {
-              e.preventDefault();
-              onSelectSection("about");
-            }}
-            aria-label="Project Architecture"
-            title="Project Architecture"
-            className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-slate-100 text-slate-600 transition hover:border-lime-400/50 hover:text-slate-900 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-400 dark:hover:text-white"
-          >
-            <svg viewBox="0 0 24 24" className="h-4 w-4 fill-current" aria-hidden="true">
-              <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" />
-            </svg>
-          </a>
-          <a
-            href="#insights"
-            onClick={(e) => {
-              e.preventDefault();
-              onSelectSection("insights");
-            }}
-            aria-label="Crop Insights"
-            title="Crop Insights"
-            className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-slate-100 text-slate-600 transition hover:border-lime-400/50 hover:text-slate-900 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-400 dark:hover:text-white"
-          >
-            <svg viewBox="0 0 24 24" className="h-4 w-4 fill-current" aria-hidden="true">
-              <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z" />
-            </svg>
-          </a>
-          <a
-            href="#predict-crop"
-            onClick={(e) => {
-              e.preventDefault();
-              onSelectSection("predict-crop");
-            }}
-            aria-label="Predict Crop Mode"
-            title="Predict Crop Mode"
-            className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-slate-100 text-slate-600 transition hover:border-lime-400/50 hover:text-slate-900 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-400 dark:hover:text-white"
-          >
-            <svg viewBox="0 0 24 24" className="h-4 w-4 fill-current" aria-hidden="true">
-              <path d="M21.582 6.186a2.506 2.506 0 0 0-1.768-1.768C18.254 4 12 4 12 4s-6.254 0-7.814.418c-.86.23-1.538.908-1.768 1.768C2 7.746 2 12 2 12s0 4.254.418 5.814c.23.86.908 1.538 1.768 1.768C5.746 20 12 20 12 20s6.254 0 7.814-.418a2.506 2.506 0 0 0 1.768-1.768C22 16.254 22 12 22 12s0-4.254-.418-5.814zM10 15.464V8.536L16 12l-6 3.464z" />
-            </svg>
-          </a>
         </div>
       </div>
     </aside>

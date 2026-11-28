@@ -133,6 +133,9 @@ export default function AgriMindApp() {
     persistHistory([]);
   };
 
+  const isFitScreen =
+    activeSection === "fertilizer-yield" || activeSection === "predict-crop";
+
   return (
     <div className="flex min-h-screen bg-[#f3f7f4] text-slate-900 transition-colors dark:bg-[#0b1219] dark:text-slate-100">
       <Sidebar
@@ -143,8 +146,20 @@ export default function AgriMindApp() {
         historyCount={history.length}
       />
 
-      <main className="flex-1 overflow-x-hidden px-4 py-5 sm:px-7 sm:py-6 lg:px-8">
-        <div className="mx-auto w-full max-w-[1680px] space-y-6">
+      <main
+        className={`flex-1 overflow-x-hidden px-4 sm:px-7 lg:px-8 ${
+          isFitScreen
+            ? "py-4 xl:flex xl:h-screen xl:flex-col xl:overflow-hidden xl:py-3.5"
+            : "py-5 sm:py-6"
+        }`}
+      >
+        <div
+          className={`mx-auto w-full max-w-[1680px] ${
+            isFitScreen
+              ? "space-y-4 xl:flex xl:min-h-0 xl:flex-1 xl:flex-col xl:gap-3.5 xl:space-y-0"
+              : "space-y-6"
+          }`}
+        >
           {activeSection === "home" ? (
             <HeroBanner
               isDark={isDark}
@@ -157,7 +172,11 @@ export default function AgriMindApp() {
               }
             />
           ) : (
-            <header className="flex items-center justify-between rounded-2xl border border-slate-200/90 bg-white/95 px-5 py-3.5 shadow-sm dark:border-white/10 dark:bg-[#121c27]/95">
+            <header
+              className={`flex shrink-0 items-center justify-between rounded-2xl border border-slate-200/90 bg-white/95 px-5 shadow-sm dark:border-white/10 dark:bg-[#121c27]/95 ${
+                isFitScreen ? "py-2.5" : "py-3.5"
+              }`}
+            >
               <div className="flex items-center gap-3">
                 <button
                   type="button"

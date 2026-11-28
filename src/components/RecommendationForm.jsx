@@ -21,12 +21,15 @@ import {
 } from "lucide-react";
 import { CROP_OPTIONS, SAMPLE_PRESETS, SOIL_OPTIONS } from "@/lib/cropEngine";
 
+const SEASONS = ["Kharif", "Rabi", "Zaid", "Annual"];
+
 export default function RecommendationForm({
   value,
   onChange,
   onSubmit,
   isAnalyzing,
   hideModeToggle = false,
+  compact = false,
 }) {
   const fileInputRef = useRef(null);
   const [isDragging, setIsDragging] = useState(false);
@@ -79,8 +82,12 @@ export default function RecommendationForm({
     value.imageUrl.startsWith("data:") && value.imageName !== undefined;
 
   return (
-    <div className="flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-white/95 p-5 shadow-lg sm:p-6 dark:border-white/10 dark:bg-[#121c27]/95 dark:shadow-2xl">
-      <div className="space-y-4">
+    <div
+      className={`flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-white/95 shadow-lg dark:border-white/10 dark:bg-[#121c27]/95 dark:shadow-2xl ${
+        compact ? "h-full p-4 sm:p-5" : "p-5 sm:p-6"
+      }`}
+    >
+      <div className={compact ? "space-y-2.5" : "space-y-4"}>
         {/* Card Header + Mode Switcher */}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
@@ -163,7 +170,9 @@ export default function RecommendationForm({
                 setIsDragging(false);
                 handleFile(e.dataTransfer.files?.[0]);
               }}
-              className={`group relative flex min-h-[116px] cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed px-4 py-3 text-center transition ${
+              className={`group relative flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed px-4 text-center transition ${
+                compact ? "min-h-[76px] py-2" : "min-h-[116px] py-3"
+              } ${
                 isDragging
                   ? "border-[#a3e635] bg-lime-400/10"
                   : "border-slate-300 bg-slate-50/80 hover:border-emerald-500/60 hover:bg-slate-100/80 dark:border-white/15 dark:bg-[#0d1620]/70 dark:hover:border-lime-400/45 dark:hover:bg-[#101c28]"
@@ -254,7 +263,11 @@ export default function RecommendationForm({
                 </div>
               </div>
 
-              <div className="relative h-14 w-full overflow-hidden rounded-lg border border-slate-200 dark:border-white/10">
+              <div
+                className={`relative w-full overflow-hidden rounded-lg border border-slate-200 dark:border-white/10 ${
+                  compact ? "h-10" : "h-14"
+                }`}
+              >
                 <Image
                   src={currentSample.imageUrl}
                   alt={currentSample.label}
@@ -445,10 +458,30 @@ export default function RecommendationForm({
 
         {/* 7. Climate & Soil Dataset Parameters */}
         <div className="space-y-1.5">
-          <label className="block text-sm font-semibold text-slate-800 dark:text-slate-200">
-            Soil &amp; Climate Conditions
-          </label>
-          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <label className="block text-sm font-semibold text-slate-800 dark:text-slate-200">
+              Soil &amp; Climate Conditions
+            </label>
+            {compact && (
+              <div className="flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-100 p-0.5 dark:border-white/10 dark:bg-[#0d1620]">
+                {SEASONS.map((season) => (
+                  <button
+                    key={season}
+                    type="button"
+                    onClick={() => onChange({ ...value, season })}
+                    className={`rounded-md px-2 py-0.5 text-xs font-semibold transition ${
+                      (value.season ?? "Kharif") === season
+                        ? "bg-[#a3e635] text-[#081509]"
+                        : "text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
+                    }`}
+                  >
+                    {season}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
             <CompactNumericField
               id="input-temperature"
               label="Temp (°C)"
@@ -457,6 +490,7 @@ export default function RecommendationForm({
               step={0.5}
               min={-5}
               max={55}
+              showSlider={compact}
               onChange={(temperature) => onChange({ ...value, temperature })}
             />
             <CompactNumericField
@@ -467,6 +501,7 @@ export default function RecommendationForm({
               step={1}
               min={0}
               max={100}
+              showSlider={compact}
               onChange={(humidity) => onChange({ ...value, humidity })}
             />
             <CompactNumericField
@@ -477,6 +512,7 @@ export default function RecommendationForm({
               step={1}
               min={0}
               max={150}
+              showSlider={compact}
               onChange={(moisture) => onChange({ ...value, moisture })}
             />
             <CompactNumericField
@@ -487,6 +523,7 @@ export default function RecommendationForm({
               step={0.1}
               min={0}
               max={14}
+              showSlider={compact}
               onChange={(ph) => onChange({ ...value, ph })}
             />
             <CompactNumericField
@@ -497,6 +534,7 @@ export default function RecommendationForm({
               step={1}
               min={0}
               max={500}
+              showSlider={compact}
               onChange={(rainfall) => onChange({ ...value, rainfall })}
               className="col-span-2 sm:col-span-1"
             />
@@ -509,7 +547,9 @@ export default function RecommendationForm({
         type="button"
         onClick={onSubmit}
         disabled={isAnalyzing}
-        className="mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#a3e635] via-[#95df28] to-[#84cc16] px-6 py-4 text-base font-bold text-[#081509] shadow-[0_6px_26px_rgba(163,230,53,0.36)] transition hover:brightness-105 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-75"
+        className={`flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#a3e635] via-[#95df28] to-[#84cc16] px-6 text-base font-bold text-[#081509] shadow-[0_6px_26px_rgba(163,230,53,0.36)] transition hover:brightness-105 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-75 ${
+          compact ? "mt-3 py-3" : "mt-5 py-4"
+        }`}
       >
         {isAnalyzing ? (
           <>
@@ -545,6 +585,7 @@ function CompactNumericField({
   min,
   max,
   onChange,
+  showSlider = false,
   className = "",
 }) {
   return (
@@ -568,6 +609,18 @@ function CompactNumericField({
         onChange={(e) => onChange(Number(e.target.value) || 0)}
         className="mt-0.5 w-full bg-transparent text-base font-bold text-slate-900 focus:outline-none dark:text-white"
       />
+      {showSlider && (
+        <input
+          type="range"
+          min={min}
+          max={max}
+          step={step}
+          value={value}
+          aria-label={`${label} slider`}
+          onChange={(e) => onChange(Number(e.target.value))}
+          className="mt-1 block h-1 w-full cursor-pointer accent-[#84cc16]"
+        />
+      )}
     </div>
   );
 }

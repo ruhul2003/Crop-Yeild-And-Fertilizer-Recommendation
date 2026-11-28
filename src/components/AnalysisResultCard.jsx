@@ -13,13 +13,21 @@ import {
   AlertTriangle,
 } from "lucide-react";
 
-export default function AnalysisResultCard({ result, isAnalyzing }) {
+export default function AnalysisResultCard({
+  result,
+  isAnalyzing,
+  compact = false,
+}) {
   const isHealthy = result.plantHealth === "Healthy";
   const showTotal = Math.abs(result.inputSnapshot.landArea - 1) > 0.01;
   const isCropRecMode = result.mode === "crop-recommendation";
 
   return (
-    <div className="relative flex flex-col justify-between overflow-hidden rounded-2xl border border-emerald-500/45 bg-gradient-to-br from-[#0e4223] via-[#0a2917] to-[#071910] p-5 text-white shadow-[0_0_40px_rgba(16,185,129,0.14)] sm:p-6">
+    <div
+      className={`relative flex flex-col justify-between overflow-hidden rounded-2xl border border-emerald-500/45 bg-gradient-to-br from-[#0e4223] via-[#0a2917] to-[#071910] text-white shadow-[0_0_40px_rgba(16,185,129,0.14)] ${
+        compact ? "h-full p-4 sm:p-5" : "p-5 sm:p-6"
+      }`}
+    >
       {/* Subtle botanical leaf corner accent */}
       <svg
         aria-hidden="true"
@@ -47,7 +55,7 @@ export default function AnalysisResultCard({ result, isAnalyzing }) {
         </div>
       )}
 
-      <div className="relative z-10 space-y-4">
+      <div className={`relative z-10 ${compact ? "space-y-2.5" : "space-y-4"}`}>
         {/* Header */}
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-3.5">
@@ -71,7 +79,11 @@ export default function AnalysisResultCard({ result, isAnalyzing }) {
 
         {/* Crop preview & 3 summary metrics */}
         <div className="grid grid-cols-1 items-center gap-5 sm:grid-cols-12">
-          <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl border border-emerald-400/25 bg-black/30 shadow-lg sm:col-span-6">
+          <div
+            className={`relative w-full overflow-hidden rounded-xl border border-emerald-400/25 bg-black/30 shadow-lg sm:col-span-6 ${
+              compact ? "h-40" : "aspect-[4/3]"
+            }`}
+          >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={result.imageUrl}
@@ -158,7 +170,11 @@ export default function AnalysisResultCard({ result, isAnalyzing }) {
         </div>
 
         {/* Fertilizer Recommendation Box */}
-        <div className="rounded-xl border border-emerald-400/20 bg-black/25 p-4 backdrop-blur-sm">
+        <div
+          className={`rounded-xl border border-emerald-400/20 bg-black/25 backdrop-blur-sm ${
+            compact ? "p-3" : "p-4"
+          }`}
+        >
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <FlaskConical className="h-4 w-4 text-[#a3e635]" />
@@ -199,8 +215,12 @@ export default function AnalysisResultCard({ result, isAnalyzing }) {
         </div>
 
         {/* Application Time & How to Apply */}
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <div className="flex items-start gap-3 rounded-xl border border-emerald-400/15 bg-black/20 p-3.5">
+        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+          <div
+            className={`flex items-start gap-3 rounded-xl border border-emerald-400/15 bg-black/20 ${
+              compact ? "p-2.5" : "p-3.5"
+            }`}
+          >
             <Calendar className="mt-0.5 h-5 w-5 shrink-0 text-emerald-300" />
             <div>
               <p className="text-xs font-medium text-emerald-200/75">
@@ -212,7 +232,11 @@ export default function AnalysisResultCard({ result, isAnalyzing }) {
             </div>
           </div>
 
-          <div className="flex items-start gap-3 rounded-xl border border-emerald-400/15 bg-black/20 p-3.5">
+          <div
+            className={`flex items-start gap-3 rounded-xl border border-emerald-400/15 bg-black/20 ${
+              compact ? "p-2.5" : "p-3.5"
+            }`}
+          >
             <Settings className="mt-0.5 h-5 w-5 shrink-0 text-[#a3e635]" />
             <div>
               <p className="text-xs font-medium text-emerald-200/75">
@@ -226,7 +250,11 @@ export default function AnalysisResultCard({ result, isAnalyzing }) {
         </div>
 
         {/* Pro Tip */}
-        <div className="flex items-start gap-3 rounded-xl border border-emerald-400/20 bg-black/25 p-3.5">
+        <div
+          className={`flex items-start gap-3 rounded-xl border border-emerald-400/20 bg-black/25 ${
+            compact ? "p-2.5" : "p-3.5"
+          }`}
+        >
           <Leaf className="mt-0.5 h-5 w-5 shrink-0 text-[#a3e635]" />
           <p className="text-sm leading-relaxed text-emerald-50/90 sm:text-[15px]">
             <span className="font-bold text-[#a3e635]">Pro Tip: </span>
