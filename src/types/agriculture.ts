@@ -1,4 +1,10 @@
-export type NavSection = "home" | "predict" | "insights" | "history" | "about";
+export type NavSection =
+  | "home"
+  | "fertilizer-yield"
+  | "predict-crop"
+  | "insights"
+  | "history"
+  | "about";
 
 export type PredictionMode = "fertilizer-yield" | "crop-recommendation";
 

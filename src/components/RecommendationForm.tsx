@@ -27,6 +27,7 @@ interface RecommendationFormProps {
   onChange: (next: PredictionInput) => void;
   onSubmit: () => void;
   isAnalyzing: boolean;
+  hideModeToggle?: boolean;
 }
 
 export default function RecommendationForm({
@@ -34,6 +35,7 @@ export default function RecommendationForm({
   onChange,
   onSubmit,
   isAnalyzing,
+  hideModeToggle = false,
 }: RecommendationFormProps) {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [isDragging, setIsDragging] = useState(false);
@@ -95,38 +97,44 @@ export default function RecommendationForm({
               <Sprout className="h-5 w-5" />
             </span>
             <h2 className="text-lg font-bold tracking-tight text-slate-900 sm:text-xl dark:text-white">
-              Get Your Recommendation
+              {hideModeToggle
+                ? isCropRecMode
+                  ? "Crop Recommendation System"
+                  : "Fertilizer & Yield System"
+                : "Get Your Recommendation"}
             </h2>
           </div>
 
-          <div className="inline-flex rounded-xl border border-slate-200 bg-slate-100 p-1 text-xs dark:border-white/10 dark:bg-[#0d1620]">
-            <button
-              type="button"
-              onClick={() =>
-                onChange({ ...value, mode: "fertilizer-yield" })
-              }
-              className={`rounded-lg px-2.5 py-1 font-semibold transition ${
-                !isCropRecMode
-                  ? "bg-gradient-to-r from-[#a3e635] to-[#65a30d] text-[#081509] shadow-sm"
-                  : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
-              }`}
-            >
-              Fertilizer &amp; Yield
-            </button>
-            <button
-              type="button"
-              onClick={() =>
-                onChange({ ...value, mode: "crop-recommendation" })
-              }
-              className={`rounded-lg px-2.5 py-1 font-semibold transition ${
-                isCropRecMode
-                  ? "bg-gradient-to-r from-[#a3e635] to-[#65a30d] text-[#081509] shadow-sm"
-                  : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
-              }`}
-            >
-              Predict Crop
-            </button>
-          </div>
+          {!hideModeToggle && (
+            <div className="inline-flex rounded-xl border border-slate-200 bg-slate-100 p-1 text-xs dark:border-white/10 dark:bg-[#0d1620]">
+              <button
+                type="button"
+                onClick={() =>
+                  onChange({ ...value, mode: "fertilizer-yield" })
+                }
+                className={`rounded-lg px-2.5 py-1 font-semibold transition ${
+                  !isCropRecMode
+                    ? "bg-gradient-to-r from-[#a3e635] to-[#65a30d] text-[#081509] shadow-sm"
+                    : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
+                }`}
+              >
+                Fertilizer &amp; Yield
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  onChange({ ...value, mode: "crop-recommendation" })
+                }
+                className={`rounded-lg px-2.5 py-1 font-semibold transition ${
+                  isCropRecMode
+                    ? "bg-gradient-to-r from-[#a3e635] to-[#65a30d] text-[#081509] shadow-sm"
+                    : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
+                }`}
+              >
+                Predict Crop
+              </button>
+            </div>
+          )}
         </div>
 
         {/* 1. Upload Crop Image */}

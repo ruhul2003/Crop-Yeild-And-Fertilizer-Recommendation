@@ -112,6 +112,15 @@ export default function AgriMindApp() {
     }
   };
 
+  const handleSelectSection = (section: NavSection) => {
+    setActiveSection(section);
+    if (section === "fertilizer-yield") {
+      setFormInput((prev) => ({ ...prev, mode: "fertilizer-yield" }));
+    } else if (section === "predict-crop") {
+      setFormInput((prev) => ({ ...prev, mode: "crop-recommendation" }));
+    }
+  };
+
   const handleLoadFromHistory = (item: PredictionResult) => {
     setCurrentResult(item);
     setFormInput({
@@ -134,7 +143,7 @@ export default function AgriMindApp() {
     <div className="flex min-h-screen bg-[#f3f7f4] text-slate-900 transition-colors dark:bg-[#0b1219] dark:text-slate-100">
       <Sidebar
         activeSection={activeSection}
-        onSelectSection={setActiveSection}
+        onSelectSection={handleSelectSection}
         mobileOpen={mobileOpen}
         onCloseMobile={() => setMobileOpen(false)}
         historyCount={history.length}
@@ -168,13 +177,27 @@ export default function AgriMindApp() {
             </div>
           )}
 
-          {activeSection === "predict" && (
+          {activeSection === "fertilizer-yield" && (
             <PredictAdvancedView
               input={formInput}
               onChange={setFormInput}
               result={currentResult}
               onSubmit={handleAnalyze}
               isAnalyzing={isAnalyzing}
+              title="Fertilizer & Yield Recommendation"
+              subtitle="Estimate yield and Urea / TSP / MOP dosage from crop type, soil type, moisture, NPK, and climate"
+            />
+          )}
+
+          {activeSection === "predict-crop" && (
+            <PredictAdvancedView
+              input={formInput}
+              onChange={setFormInput}
+              result={currentResult}
+              onSubmit={handleAnalyze}
+              isAnalyzing={isAnalyzing}
+              title="Predict Best Crop"
+              subtitle="Predict the most suitable crop from Nitrogen (N), Phosphorus (P), Potassium (K), Temperature, Humidity, pH, and Rainfall"
             />
           )}
 
@@ -195,7 +218,7 @@ export default function AgriMindApp() {
           )}
 
           {activeSection === "about" && (
-            <AboutView onGoPredict={() => setActiveSection("predict")} />
+            <AboutView onGoPredict={() => handleSelectSection("predict-crop")} />
           )}
         </div>
       </main>

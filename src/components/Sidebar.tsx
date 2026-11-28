@@ -4,6 +4,7 @@ import React from "react";
 import {
   Home,
   Sparkles,
+  FlaskConical,
   BarChart3,
   History,
   Info,
@@ -26,7 +27,8 @@ const NAV_ITEMS: {
   icon: React.ComponentType<{ className?: string }>;
 }[] = [
   { id: "home", label: "Home", icon: Home },
-  { id: "predict", label: "Predict", icon: Sparkles },
+  { id: "fertilizer-yield", label: "Fertilizer & Yield", icon: FlaskConical },
+  { id: "predict-crop", label: "Predict Crop", icon: Sparkles },
   { id: "insights", label: "Crop Insights", icon: BarChart3 },
   { id: "history", label: "History", icon: History },
   { id: "about", label: "About", icon: Info },
@@ -170,13 +172,13 @@ export default function Sidebar({
             </svg>
           </a>
           <a
-            href="#predict"
+            href="#predict-crop"
             onClick={(e) => {
               e.preventDefault();
-              onSelectSection("predict");
+              onSelectSection("predict-crop");
             }}
-            aria-label="Dataset Predict Mode"
-            title="Dataset Predict Mode"
+            aria-label="Predict Crop Mode"
+            title="Predict Crop Mode"
             className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-slate-100 text-slate-600 transition hover:border-lime-400/50 hover:text-slate-900 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-400 dark:hover:text-white"
           >
             <svg viewBox="0 0 24 24" className="h-4 w-4 fill-current" aria-hidden="true">

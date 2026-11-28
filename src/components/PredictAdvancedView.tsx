@@ -6,7 +6,6 @@ import {
   Droplets,
   CloudRain,
   FlaskConical,
-  Code2,
   Sparkles,
   CalendarRange,
   Waves,
@@ -21,6 +20,8 @@ interface PredictAdvancedViewProps {
   result: PredictionResult;
   onSubmit: () => void;
   isAnalyzing: boolean;
+  title?: string;
+  subtitle?: string;
 }
 
 const SEASONS: NonNullable<PredictionInput["season"]>[] = [
@@ -36,24 +37,9 @@ export default function PredictAdvancedView({
   result,
   onSubmit,
   isAnalyzing,
+  title = "Extended Dataset Sliders (Python ML Ready)",
+  subtitle = "Fine-tune Nitrogen, Phosphorus, Potassium, Temperature, Humidity, Moisture, pH, and Rainfall",
 }: PredictAdvancedViewProps) {
-  const payloadPreview = {
-    mode: input.mode,
-    crop_type: input.mode === "crop-recommendation" ? null : input.cropName,
-    soil_type: input.soilType,
-    land_area_acre: input.landArea,
-    nitrogen_N: input.npk.n,
-    phosphorus_P: input.npk.p,
-    potassium_K: input.npk.k,
-    temperature: input.temperature,
-    humidity: input.humidity,
-    moisture: input.moisture,
-    ph: input.ph,
-    rainfall: input.rainfall,
-    season: input.season ?? "Kharif",
-    problem_notes: input.problemDescription || null,
-  };
-
   return (
     <div className="space-y-6">
       {/* Dataset Feature Sliders Bar */}
@@ -65,11 +51,10 @@ export default function PredictAdvancedView({
             </span>
             <div>
               <h2 className="text-base font-bold text-slate-900 dark:text-white">
-                Extended Dataset Sliders (Python ML Ready)
+                {title}
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Fine-tune Nitrogen, Phosphorus, Potassium, Temperature,
-                Humidity, Moisture, pH, and Rainfall
+                {subtitle}
               </p>
             </div>
           </div>
@@ -159,26 +144,9 @@ export default function PredictAdvancedView({
           onChange={onChange}
           onSubmit={onSubmit}
           isAnalyzing={isAnalyzing}
+          hideModeToggle
         />
         <AnalysisResultCard result={result} isAnalyzing={isAnalyzing} />
-      </div>
-
-      {/* Live JSON Contract Preview for Python Backend Integration */}
-      <div className="rounded-2xl border border-slate-200/90 bg-white/95 p-5 shadow-md dark:border-white/10 dark:bg-[#121c27]/95">
-        <div className="mb-3 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <Code2 className="h-4 w-4 text-emerald-600 dark:text-[#a3e635]" />
-            <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-              Python Model Request Payload Preview (POST /api/predict)
-            </h3>
-          </div>
-          <span className="rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
-            FastAPI / Flask Schema
-          </span>
-        </div>
-        <pre className="overflow-x-auto rounded-xl border border-slate-200 bg-slate-950 p-4 font-mono text-xs leading-relaxed text-lime-300 dark:border-white/10 dark:bg-[#091017]">
-          {JSON.stringify(payloadPreview, null, 2)}
-        </pre>
       </div>
     </div>
   );
