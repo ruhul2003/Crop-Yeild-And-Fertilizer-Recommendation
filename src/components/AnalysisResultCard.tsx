@@ -1,0 +1,242 @@
+"use client";
+
+import React from "react";
+import {
+  Check,
+  Sprout,
+  Heart,
+  TrendingUp,
+  FlaskConical,
+  Calendar,
+  Settings,
+  Leaf,
+  AlertTriangle,
+} from "lucide-react";
+import { PredictionResult } from "@/types/agriculture";
+
+interface AnalysisResultCardProps {
+  result: PredictionResult;
+  isAnalyzing: boolean;
+}
+
+export default function AnalysisResultCard({
+  result,
+  isAnalyzing,
+}: AnalysisResultCardProps) {
+  const isHealthy = result.plantHealth === "Healthy";
+  const showTotal = Math.abs(result.inputSnapshot.landArea - 1) > 0.01;
+
+  return (
+    <div className="relative flex flex-col justify-between overflow-hidden rounded-2xl border border-emerald-500/45 bg-gradient-to-br from-[#0e4223] via-[#0a2917] to-[#071910] p-5 text-white shadow-[0_0_40px_rgba(16,185,129,0.14)] sm:p-6">
+      {/* Subtle botanical leaf corner accent */}
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 180 180"
+        className="pointer-events-none absolute -bottom-6 -right-6 h-40 w-40 text-emerald-400/20"
+        fill="currentColor"
+      >
+        <path d="M165 20C95 25 45 70 25 155c32-12 58-34 78-62-14 32-36 54-66 72 65 10 120-35 128-145z" />
+      </svg>
+
+      {/* Analyzing pulse overlay */}
+      {isAnalyzing && (
+        <div className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-[#071910]/80 backdrop-blur-sm">
+          <div className="flex h-12 w-12 items-center justify-center rounded-full border border-lime-400/40 bg-lime-400/15 text-[#a3e635] animate-pulse">
+            <SparklesSpinner />
+          </div>
+          <p className="mt-3 text-sm font-semibold text-white">
+            Running Crop &amp; Nutrient Inference...
+          </p>
+          <p className="mt-1 text-xs text-emerald-200/70">
+            Evaluating leaf texture, soil type, and NPK balance
+          </p>
+        </div>
+      )}
+
+      <div className="relative z-10 space-y-5">
+        {/* Header */}
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex items-center gap-3.5">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-emerald-500 text-white shadow-[0_0_20px_rgba(16,185,129,0.5)]">
+              <Check className="h-6 w-6 stroke-[3]" />
+            </span>
+            <div>
+              <h2 className="text-xl font-bold tracking-tight text-white sm:text-2xl">
+                Analysis Complete!
+              </h2>
+              <p className="text-xs text-emerald-100/75 sm:text-sm">
+                Here&apos;s your personalized recommendation
+              </p>
+            </div>
+          </div>
+
+          <span className="shrink-0 rounded-full border border-emerald-400/30 bg-black/25 px-2.5 py-1 text-[11px] font-semibold text-emerald-200">
+            {result.confidence}% Match
+          </span>
+        </div>
+
+        {/* Crop preview & 3 summary metrics */}
+        <div className="grid grid-cols-1 items-center gap-5 sm:grid-cols-12">
+          <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl border border-emerald-400/25 bg-black/30 shadow-lg sm:col-span-6">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={result.imageUrl}
+              alt={`${result.cropIdentified} crop preview`}
+              className="h-full w-full object-cover"
+            />
+          </div>
+
+          <div className="space-y-3.5 sm:col-span-6">
+            <div className="flex items-start gap-3">
+              <Sprout className="mt-0.5 h-5 w-5 shrink-0 text-[#a3e635]" />
+              <div>
+                <p className="text-xs text-emerald-200/75">Crop Identified</p>
+                <p className="text-base font-bold text-white">
+                  {result.cropIdentified}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-start gap-3">
+              {isHealthy ? (
+                <Heart className="mt-0.5 h-5 w-5 shrink-0 text-emerald-400" />
+              ) : (
+                <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-400" />
+              )}
+              <div>
+                <p className="text-xs text-emerald-200/75">Plant Health</p>
+                <p
+                  className={`text-base font-bold ${
+                    isHealthy ? "text-white" : "text-amber-300"
+                  }`}
+                >
+                  {result.plantHealth}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-start gap-3">
+              <TrendingUp className="mt-0.5 h-5 w-5 shrink-0 text-[#a3e635]" />
+              <div>
+                <p className="text-xs text-emerald-200/75">Estimated Yield</p>
+                <p className="flex items-center gap-1.5 text-base font-bold text-white">
+                  <span>
+                    {result.estimatedYieldMin} – {result.estimatedYieldMax}{" "}
+                    {result.yieldUnit}
+                  </span>
+                  <TrendingUp className="h-4 w-4 text-[#a3e635]" />
+                </p>
+                {showTotal && (
+                  <p className="text-[11px] text-emerald-300/80">
+                    Total ({result.inputSnapshot.landArea} ac):{" "}
+                    {result.totalEstimatedYieldMin} –{" "}
+                    {result.totalEstimatedYieldMax} Tons
+                  </p>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Fertilizer Recommendation Box */}
+        <div className="rounded-xl border border-emerald-400/20 bg-black/25 p-4 backdrop-blur-sm">
+          <div className="mb-3 flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <FlaskConical className="h-4 w-4 text-[#a3e635]" />
+              <h3 className="text-sm font-bold text-[#d9f99d]">
+                Fertilizer Recommendation
+              </h3>
+            </div>
+            {showTotal && (
+              <span className="text-[11px] text-emerald-200/70">
+                Area: {result.inputSnapshot.landArea} Acre
+              </span>
+            )}
+          </div>
+
+          <div className="grid grid-cols-3 divide-x divide-emerald-500/20 text-center">
+            {[
+              result.fertilizers.urea,
+              result.fertilizers.tsp,
+              result.fertilizers.mop,
+            ].map((fert) => (
+              <div key={fert.name} className="px-2">
+                <p className="text-sm font-semibold text-white">{fert.name}</p>
+                <p className="text-[11px] text-emerald-200/70">
+                  ({fert.nutrient})
+                </p>
+                <p className="mt-1.5 text-lg font-extrabold text-[#a3e635] sm:text-xl">
+                  {fert.perAcreKg}{" "}
+                  <span className="text-xs font-semibold text-emerald-100">
+                    kg/acre
+                  </span>
+                </p>
+                {showTotal && (
+                  <p className="mt-0.5 text-[11px] font-medium text-emerald-300/80">
+                    Total: {fert.totalKg} kg
+                  </p>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Application Time & How to Apply */}
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div className="flex items-start gap-3 rounded-xl border border-emerald-400/15 bg-black/20 p-3.5">
+            <Calendar className="mt-0.5 h-5 w-5 shrink-0 text-emerald-300" />
+            <div>
+              <p className="text-[11px] font-medium text-emerald-200/75">
+                Application Time
+              </p>
+              <p className="mt-0.5 text-sm font-bold text-white">
+                {result.applicationTime}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-start gap-3 rounded-xl border border-emerald-400/15 bg-black/20 p-3.5">
+            <Settings className="mt-0.5 h-5 w-5 shrink-0 text-[#a3e635]" />
+            <div>
+              <p className="text-[11px] font-medium text-emerald-200/75">
+                How to Apply
+              </p>
+              <p className="mt-0.5 text-xs font-semibold leading-snug text-white sm:text-sm">
+                {result.howToApply}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* Pro Tip */}
+        <div className="flex items-start gap-3 rounded-xl border border-emerald-400/20 bg-black/25 p-3.5">
+          <Leaf className="mt-0.5 h-5 w-5 shrink-0 text-[#a3e635]" />
+          <p className="text-xs leading-relaxed text-emerald-50/90 sm:text-[13px]">
+            <span className="font-bold text-[#a3e635]">Pro Tip: </span>
+            {result.proTip}
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function SparklesSpinner() {
+  return (
+    <svg className="h-6 w-6 animate-spin" viewBox="0 0 24 24" fill="none">
+      <circle
+        className="opacity-25"
+        cx="12"
+        cy="12"
+        r="10"
+        stroke="currentColor"
+        strokeWidth="3"
+      />
+      <path
+        className="opacity-90"
+        fill="currentColor"
+        d="M4 12a8 8 0 018-8v3a5 5 0 00-5 5H4z"
+      />
+    </svg>
+  );
+}
