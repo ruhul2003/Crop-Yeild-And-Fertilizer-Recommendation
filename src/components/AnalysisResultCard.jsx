@@ -12,17 +12,8 @@ import {
   Leaf,
   AlertTriangle,
 } from "lucide-react";
-import { PredictionResult } from "@/types/agriculture";
 
-interface AnalysisResultCardProps {
-  result: PredictionResult;
-  isAnalyzing: boolean;
-}
-
-export default function AnalysisResultCard({
-  result,
-  isAnalyzing,
-}: AnalysisResultCardProps) {
+export default function AnalysisResultCard({ result, isAnalyzing }) {
   const isHealthy = result.plantHealth === "Healthy";
   const showTotal = Math.abs(result.inputSnapshot.landArea - 1) > 0.01;
   const isCropRecMode = result.mode === "crop-recommendation";
@@ -64,16 +55,16 @@ export default function AnalysisResultCard({
               <Check className="h-6 w-6 stroke-[3]" />
             </span>
             <div>
-              <h2 className="text-xl font-bold tracking-tight text-white sm:text-2xl">
+              <h2 className="text-2xl font-bold tracking-tight text-white sm:text-[26px]">
                 {isCropRecMode ? "Crop Predicted!" : "Analysis Complete!"}
               </h2>
-              <p className="text-xs text-emerald-100/75 sm:text-sm">
+              <p className="text-sm text-emerald-100/75 sm:text-base">
                 Here&apos;s your personalized recommendation
               </p>
             </div>
           </div>
 
-          <span className="shrink-0 rounded-full border border-emerald-400/30 bg-black/25 px-2.5 py-1 text-[11px] font-semibold text-emerald-200">
+          <span className="shrink-0 rounded-full border border-emerald-400/30 bg-black/25 px-3 py-1 text-xs font-semibold text-emerald-200">
             {result.confidence}% Match
           </span>
         </div>
@@ -89,14 +80,14 @@ export default function AnalysisResultCard({
             />
           </div>
 
-          <div className="space-y-3 sm:col-span-6">
+          <div className="space-y-3.5 sm:col-span-6">
             <div className="flex items-start gap-3">
               <Sprout className="mt-0.5 h-5 w-5 shrink-0 text-[#a3e635]" />
               <div>
-                <p className="text-xs text-emerald-200/75">
+                <p className="text-sm text-emerald-200/75">
                   {isCropRecMode ? "Recommended Crop" : "Crop Identified"}
                 </p>
-                <p className="text-base font-bold text-white">
+                <p className="text-lg font-bold text-white">
                   {result.cropIdentified}
                 </p>
               </div>
@@ -109,9 +100,9 @@ export default function AnalysisResultCard({
                 <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-400" />
               )}
               <div>
-                <p className="text-xs text-emerald-200/75">Plant Health</p>
+                <p className="text-sm text-emerald-200/75">Plant Health</p>
                 <p
-                  className={`text-base font-bold ${
+                  className={`text-lg font-bold ${
                     isHealthy ? "text-white" : "text-amber-300"
                   }`}
                 >
@@ -123,8 +114,8 @@ export default function AnalysisResultCard({
             <div className="flex items-start gap-3">
               <TrendingUp className="mt-0.5 h-5 w-5 shrink-0 text-[#a3e635]" />
               <div>
-                <p className="text-xs text-emerald-200/75">Estimated Yield</p>
-                <p className="flex items-center gap-1.5 text-base font-bold text-white">
+                <p className="text-sm text-emerald-200/75">Estimated Yield</p>
+                <p className="flex items-center gap-1.5 text-lg font-bold text-white">
                   <span>
                     {result.estimatedYieldMin} – {result.estimatedYieldMax}{" "}
                     {result.yieldUnit}
@@ -132,7 +123,7 @@ export default function AnalysisResultCard({
                   <TrendingUp className="h-4 w-4 text-[#a3e635]" />
                 </p>
                 {showTotal && (
-                  <p className="text-[11px] text-emerald-300/80">
+                  <p className="text-xs text-emerald-300/80">
                     Total ({result.inputSnapshot.landArea} ac):{" "}
                     {result.totalEstimatedYieldMin} –{" "}
                     {result.totalEstimatedYieldMax} Tons
@@ -144,7 +135,7 @@ export default function AnalysisResultCard({
         </div>
 
         {/* Snapshot of input environment parameters */}
-        <div className="flex flex-wrap items-center gap-2 text-[11px] text-emerald-100/85">
+        <div className="flex flex-wrap items-center gap-2 text-xs text-emerald-100/85">
           <span className="rounded-lg border border-emerald-400/20 bg-black/20 px-2.5 py-1">
             NPK: {result.inputSnapshot.npk.n}-{result.inputSnapshot.npk.p}-
             {result.inputSnapshot.npk.k}
@@ -171,11 +162,11 @@ export default function AnalysisResultCard({
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <FlaskConical className="h-4 w-4 text-[#a3e635]" />
-              <h3 className="text-sm font-bold text-[#d9f99d]">
+              <h3 className="text-base font-bold text-[#d9f99d]">
                 Fertilizer Recommendation
               </h3>
             </div>
-            <span className="rounded-full border border-lime-400/25 bg-lime-400/10 px-2.5 py-0.5 text-[11px] font-semibold text-[#a3e635]">
+            <span className="rounded-full border border-lime-400/25 bg-lime-400/10 px-3 py-0.5 text-xs font-semibold text-[#a3e635]">
               {result.recommendedFertilizerLabel}
             </span>
           </div>
@@ -187,18 +178,18 @@ export default function AnalysisResultCard({
               result.fertilizers.mop,
             ].map((fert) => (
               <div key={fert.name} className="px-2">
-                <p className="text-sm font-semibold text-white">{fert.name}</p>
-                <p className="text-[11px] text-emerald-200/70">
+                <p className="text-base font-semibold text-white">{fert.name}</p>
+                <p className="text-xs text-emerald-200/70">
                   ({fert.nutrient})
                 </p>
-                <p className="mt-1.5 text-lg font-extrabold text-[#a3e635] sm:text-xl">
+                <p className="mt-1.5 text-xl font-extrabold text-[#a3e635] sm:text-2xl">
                   {fert.perAcreKg}{" "}
-                  <span className="text-xs font-semibold text-emerald-100">
+                  <span className="text-sm font-semibold text-emerald-100">
                     kg/acre
                   </span>
                 </p>
                 {showTotal && (
-                  <p className="mt-0.5 text-[11px] font-medium text-emerald-300/80">
+                  <p className="mt-0.5 text-xs font-medium text-emerald-300/80">
                     Total: {fert.totalKg} kg
                   </p>
                 )}
@@ -212,10 +203,10 @@ export default function AnalysisResultCard({
           <div className="flex items-start gap-3 rounded-xl border border-emerald-400/15 bg-black/20 p-3.5">
             <Calendar className="mt-0.5 h-5 w-5 shrink-0 text-emerald-300" />
             <div>
-              <p className="text-[11px] font-medium text-emerald-200/75">
+              <p className="text-xs font-medium text-emerald-200/75">
                 Application Time
               </p>
-              <p className="mt-0.5 text-sm font-bold text-white">
+              <p className="mt-0.5 text-[15px] font-bold text-white">
                 {result.applicationTime}
               </p>
             </div>
@@ -224,10 +215,10 @@ export default function AnalysisResultCard({
           <div className="flex items-start gap-3 rounded-xl border border-emerald-400/15 bg-black/20 p-3.5">
             <Settings className="mt-0.5 h-5 w-5 shrink-0 text-[#a3e635]" />
             <div>
-              <p className="text-[11px] font-medium text-emerald-200/75">
+              <p className="text-xs font-medium text-emerald-200/75">
                 How to Apply
               </p>
-              <p className="mt-0.5 text-xs font-semibold leading-snug text-white sm:text-sm">
+              <p className="mt-0.5 text-sm font-semibold leading-snug text-white sm:text-[15px]">
                 {result.howToApply}
               </p>
             </div>
@@ -237,7 +228,7 @@ export default function AnalysisResultCard({
         {/* Pro Tip */}
         <div className="flex items-start gap-3 rounded-xl border border-emerald-400/20 bg-black/25 p-3.5">
           <Leaf className="mt-0.5 h-5 w-5 shrink-0 text-[#a3e635]" />
-          <p className="text-xs leading-relaxed text-emerald-50/90 sm:text-[13px]">
+          <p className="text-sm leading-relaxed text-emerald-50/90 sm:text-[15px]">
             <span className="font-bold text-[#a3e635]">Pro Tip: </span>
             {result.proTip}
           </p>

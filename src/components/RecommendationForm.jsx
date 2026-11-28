@@ -20,15 +20,6 @@ import {
   Gauge,
 } from "lucide-react";
 import { CROP_OPTIONS, SAMPLE_PRESETS, SOIL_OPTIONS } from "@/lib/cropEngine";
-import { CropName, PredictionInput, SoilType } from "@/types/agriculture";
-
-interface RecommendationFormProps {
-  value: PredictionInput;
-  onChange: (next: PredictionInput) => void;
-  onSubmit: () => void;
-  isAnalyzing: boolean;
-  hideModeToggle?: boolean;
-}
 
 export default function RecommendationForm({
   value,
@@ -36,16 +27,16 @@ export default function RecommendationForm({
   onSubmit,
   isAnalyzing,
   hideModeToggle = false,
-}: RecommendationFormProps) {
-  const fileInputRef = useRef<HTMLInputElement | null>(null);
+}) {
+  const fileInputRef = useRef(null);
   const [isDragging, setIsDragging] = useState(false);
   const [activeSampleIndex, setActiveSampleIndex] = useState(0);
-  const [uploadError, setUploadError] = useState<string | null>(null);
+  const [uploadError, setUploadError] = useState(null);
 
   const currentSample = SAMPLE_PRESETS[activeSampleIndex];
   const isCropRecMode = value.mode === "crop-recommendation";
 
-  const handleFile = (file: File | undefined) => {
+  const handleFile = (file) => {
     if (!file) return;
     setUploadError(null);
 
@@ -96,7 +87,7 @@ export default function RecommendationForm({
             <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-lime-500/15 text-emerald-600 dark:text-[#a3e635]">
               <Sprout className="h-5 w-5" />
             </span>
-            <h2 className="text-lg font-bold tracking-tight text-slate-900 sm:text-xl dark:text-white">
+            <h2 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl dark:text-white">
               {hideModeToggle
                 ? isCropRecMode
                   ? "Crop Recommendation System"
@@ -106,7 +97,7 @@ export default function RecommendationForm({
           </div>
 
           {!hideModeToggle && (
-            <div className="inline-flex rounded-xl border border-slate-200 bg-slate-100 p-1 text-xs dark:border-white/10 dark:bg-[#0d1620]">
+            <div className="inline-flex rounded-xl border border-slate-200 bg-slate-100 p-1 text-sm dark:border-white/10 dark:bg-[#0d1620]">
               <button
                 type="button"
                 onClick={() =>
@@ -140,11 +131,11 @@ export default function RecommendationForm({
         {/* 1. Upload Crop Image */}
         <div className="space-y-2">
           <div className="flex items-center justify-between">
-            <label className="block text-sm font-semibold text-slate-800 dark:text-slate-200">
+            <label className="block text-[15px] font-semibold text-slate-800 dark:text-slate-200">
               1. Upload Crop Image {isCropRecMode ? "(Optional)" : ""}
             </label>
             {isCropRecMode && (
-              <span className="text-[11px] font-medium text-emerald-600 dark:text-[#a3e635]">
+              <span className="text-xs font-medium text-emerald-600 dark:text-[#a3e635]">
                 Model predicts best crop from soil &amp; climate
               </span>
             )}
@@ -222,11 +213,11 @@ export default function RecommendationForm({
                 </div>
               ) : (
                 <>
-                  <UploadCloud className="mb-1.5 h-7 w-7 text-slate-400 transition-colors group-hover:text-emerald-500 dark:text-slate-400 dark:group-hover:text-[#a3e635]" />
-                  <p className="text-xs font-medium text-slate-700 dark:text-slate-200">
+                  <UploadCloud className="mb-1.5 h-8 w-8 text-slate-400 transition-colors group-hover:text-emerald-500 dark:text-slate-400 dark:group-hover:text-[#a3e635]" />
+                  <p className="text-sm font-medium text-slate-700 dark:text-slate-200">
                     Click to upload or drag and drop
                   </p>
-                  <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
+                  <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
                     JPG, PNG (Max 5MB)
                   </p>
                 </>
@@ -235,7 +226,7 @@ export default function RecommendationForm({
 
             {/* "or" divider */}
             <div className="flex items-center justify-center">
-              <span className="flex h-7 w-7 items-center justify-center rounded-full border border-slate-200 bg-slate-100 text-[11px] font-medium text-slate-500 dark:border-white/10 dark:bg-[#0d1620] dark:text-slate-400">
+              <span className="flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 bg-slate-100 text-xs font-medium text-slate-500 dark:border-white/10 dark:bg-[#0d1620] dark:text-slate-400">
                 or
               </span>
             </div>
@@ -243,7 +234,7 @@ export default function RecommendationForm({
             {/* Sample Image Card */}
             <div className="flex flex-col items-center rounded-xl border border-slate-200 bg-slate-50/90 p-2 dark:border-white/10 dark:bg-[#0d1620]/85">
               <div className="mb-1 flex w-full items-center justify-between px-0.5">
-                <span className="text-[11px] font-medium text-slate-600 dark:text-slate-300">
+                <span className="text-xs font-medium text-slate-600 dark:text-slate-300">
                   Try Sample Image
                 </span>
                 <div className="flex items-center gap-1">
@@ -276,7 +267,7 @@ export default function RecommendationForm({
               <button
                 type="button"
                 onClick={handleUseSample}
-                className="mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3 py-1 text-xs font-semibold text-slate-800 transition hover:border-emerald-500/40 hover:bg-emerald-50 dark:border-white/10 dark:bg-[#192634] dark:text-slate-100 dark:hover:border-lime-400/40 dark:hover:bg-[#1f3042]"
+                className="mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm font-semibold text-slate-800 transition hover:border-emerald-500/40 hover:bg-emerald-50 dark:border-white/10 dark:bg-[#192634] dark:text-slate-100 dark:hover:border-lime-400/40 dark:hover:bg-[#1f3042]"
               >
                 Use Sample
               </button>
@@ -284,7 +275,7 @@ export default function RecommendationForm({
           </div>
 
           {uploadError && (
-            <p className="text-xs font-medium text-rose-500">{uploadError}</p>
+            <p className="text-sm font-medium text-rose-500">{uploadError}</p>
           )}
         </div>
 
@@ -292,7 +283,7 @@ export default function RecommendationForm({
         <div className="space-y-1.5">
           <label
             htmlFor="crop-problem"
-            className="block text-sm font-semibold text-slate-800 dark:text-slate-200"
+            className="block text-[15px] font-semibold text-slate-800 dark:text-slate-200"
           >
             2. Describe Your Crop Problem (Optional)
           </label>
@@ -305,19 +296,19 @@ export default function RecommendationForm({
                 onChange({ ...value, problemDescription: e.target.value })
               }
               placeholder="e.g. Leaves are turning yellow, plant growth is slow..."
-              className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-4 pr-10 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 dark:border-white/10 dark:bg-[#0d1620]/90 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-[#a3e635] dark:focus:ring-lime-400/20"
+              className="w-full rounded-xl border border-slate-200 bg-slate-50 py-3 pl-4 pr-10 text-[15px] text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 dark:border-white/10 dark:bg-[#0d1620]/90 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-[#a3e635] dark:focus:ring-lime-400/20"
             />
             <Pencil className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
           </div>
         </div>
 
-        {/* 3 & 4. Crop Type & Soil Type (hidden or dimmed in Predict Crop mode) */}
+        {/* 3 & 4. Crop Type & Soil Type */}
         <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
           {!isCropRecMode && (
             <div className="space-y-1.5">
               <label
                 htmlFor="crop-name"
-                className="block text-xs font-semibold text-slate-800 dark:text-slate-200"
+                className="block text-sm font-semibold text-slate-800 dark:text-slate-200"
               >
                 3. Crop Type
               </label>
@@ -327,7 +318,7 @@ export default function RecommendationForm({
                   id="crop-name"
                   value={value.cropName}
                   onChange={(e) => {
-                    const nextCrop = e.target.value as CropName;
+                    const nextCrop = e.target.value;
                     const matchedPreset = SAMPLE_PRESETS.find(
                       (p) => p.cropName === nextCrop
                     );
@@ -340,7 +331,7 @@ export default function RecommendationForm({
                           : value.imageUrl,
                     });
                   }}
-                  className="w-full appearance-none rounded-xl border border-slate-200 bg-slate-50 py-2 pl-9 pr-7 text-sm font-medium text-slate-900 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 dark:border-white/10 dark:bg-[#0d1620]/90 dark:text-white dark:focus:border-[#a3e635]"
+                  className="w-full appearance-none rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-9 pr-7 text-[15px] font-medium text-slate-900 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 dark:border-white/10 dark:bg-[#0d1620]/90 dark:text-white dark:focus:border-[#a3e635]"
                 >
                   {CROP_OPTIONS.map((crop) => (
                     <option key={crop} value={crop}>
@@ -358,7 +349,7 @@ export default function RecommendationForm({
           <div className="space-y-1.5">
             <label
               htmlFor="soil-type"
-              className="block text-xs font-semibold text-slate-800 dark:text-slate-200"
+              className="block text-sm font-semibold text-slate-800 dark:text-slate-200"
             >
               {isCropRecMode ? "Soil Type" : "4. Soil Type"}
             </label>
@@ -368,9 +359,9 @@ export default function RecommendationForm({
                 id="soil-type"
                 value={value.soilType}
                 onChange={(e) =>
-                  onChange({ ...value, soilType: e.target.value as SoilType })
+                  onChange({ ...value, soilType: e.target.value })
                 }
-                className="w-full appearance-none rounded-xl border border-slate-200 bg-slate-50 py-2 pl-9 pr-7 text-sm font-medium text-slate-900 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 dark:border-white/10 dark:bg-[#0d1620]/90 dark:text-white dark:focus:border-[#a3e635]"
+                className="w-full appearance-none rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-9 pr-7 text-[15px] font-medium text-slate-900 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 dark:border-white/10 dark:bg-[#0d1620]/90 dark:text-white dark:focus:border-[#a3e635]"
               >
                 {SOIL_OPTIONS.map((soil) => (
                   <option key={soil} value={soil}>
@@ -387,7 +378,7 @@ export default function RecommendationForm({
           <div className={`space-y-1.5 ${isCropRecMode ? "sm:col-span-2" : ""}`}>
             <label
               htmlFor="land-area"
-              className="block text-xs font-semibold text-slate-800 dark:text-slate-200"
+              className="block text-sm font-semibold text-slate-800 dark:text-slate-200"
             >
               {isCropRecMode ? "Land Area (Acre)" : "5. Land Area (Acre)"}
             </label>
@@ -405,7 +396,7 @@ export default function RecommendationForm({
                     landArea: Math.max(0.1, Number(e.target.value) || 1),
                   })
                 }
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pl-9 pr-3 text-sm font-medium text-slate-900 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 dark:border-white/10 dark:bg-[#0d1620]/90 dark:text-white dark:focus:border-[#a3e635]"
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-9 pr-3 text-[15px] font-medium text-slate-900 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 dark:border-white/10 dark:bg-[#0d1620]/90 dark:text-white dark:focus:border-[#a3e635]"
               />
             </div>
           </div>
@@ -413,23 +404,21 @@ export default function RecommendationForm({
 
         {/* 6. Soil NPK (Nitrogen, Phosphorus, Potassium) */}
         <div className="space-y-1.5">
-          <label className="flex items-center gap-1.5 text-xs font-semibold text-slate-800 dark:text-slate-200">
-            <FlaskConical className="h-3.5 w-3.5 text-emerald-500 dark:text-[#a3e635]" />
+          <label className="flex items-center gap-1.5 text-sm font-semibold text-slate-800 dark:text-slate-200">
+            <FlaskConical className="h-4 w-4 text-emerald-500 dark:text-[#a3e635]" />
             <span>Soil Nutrients — Nitrogen (N), Phosphorus (P), Potassium (K)</span>
           </label>
           <div className="grid grid-cols-3 gap-2.5">
-            {(
-              [
-                { key: "n", label: "Nitrogen (N)" },
-                { key: "p", label: "Phosphorus (P)" },
-                { key: "k", label: "Potassium (K)" },
-              ] as const
-            ).map((item) => (
+            {[
+              { key: "n", label: "Nitrogen (N)" },
+              { key: "p", label: "Phosphorus (P)" },
+              { key: "k", label: "Potassium (K)" },
+            ].map((item) => (
               <div
                 key={item.key}
-                className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 focus-within:border-emerald-500 dark:border-white/10 dark:bg-[#0d1620]/90 dark:focus-within:border-[#a3e635]"
+                className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 focus-within:border-emerald-500 dark:border-white/10 dark:bg-[#0d1620]/90 dark:focus-within:border-[#a3e635]"
               >
-                <span className="block text-[10px] font-medium text-slate-500 dark:text-slate-400">
+                <span className="block text-xs font-medium text-slate-500 dark:text-slate-400">
                   {item.label}
                 </span>
                 <input
@@ -447,16 +436,16 @@ export default function RecommendationForm({
                       },
                     })
                   }
-                  className="w-full bg-transparent text-sm font-bold text-slate-900 focus:outline-none dark:text-white"
+                  className="w-full bg-transparent text-base font-bold text-slate-900 focus:outline-none dark:text-white"
                 />
               </div>
             ))}
           </div>
         </div>
 
-        {/* 7. Climate & Soil Dataset Parameters (Temperature, Humidity, Moisture, pH, Rainfall) */}
+        {/* 7. Climate & Soil Dataset Parameters */}
         <div className="space-y-1.5">
-          <label className="block text-xs font-semibold text-slate-800 dark:text-slate-200">
+          <label className="block text-sm font-semibold text-slate-800 dark:text-slate-200">
             Soil &amp; Climate Conditions
           </label>
           <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-5">
@@ -520,7 +509,7 @@ export default function RecommendationForm({
         type="button"
         onClick={onSubmit}
         disabled={isAnalyzing}
-        className="mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#a3e635] via-[#95df28] to-[#84cc16] px-6 py-3.5 text-sm font-bold text-[#081509] shadow-[0_6px_26px_rgba(163,230,53,0.36)] transition hover:brightness-105 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-75"
+        className="mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#a3e635] via-[#95df28] to-[#84cc16] px-6 py-4 text-base font-bold text-[#081509] shadow-[0_6px_26px_rgba(163,230,53,0.36)] transition hover:brightness-105 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-75"
       >
         {isAnalyzing ? (
           <>
@@ -557,16 +546,6 @@ function CompactNumericField({
   max,
   onChange,
   className = "",
-}: {
-  id: string;
-  label: string;
-  icon: React.ComponentType<{ className?: string }>;
-  value: number;
-  step: number;
-  min: number;
-  max: number;
-  onChange: (val: number) => void;
-  className?: string;
 }) {
   return (
     <div
@@ -574,9 +553,9 @@ function CompactNumericField({
     >
       <label
         htmlFor={id}
-        className="flex items-center gap-1 text-[10px] font-medium text-slate-500 dark:text-slate-400"
+        className="flex items-center gap-1 text-xs font-medium text-slate-500 dark:text-slate-400"
       >
-        <Icon className="h-3 w-3 text-emerald-500 dark:text-[#a3e635]" />
+        <Icon className="h-3.5 w-3.5 text-emerald-500 dark:text-[#a3e635]" />
         <span className="truncate">{label}</span>
       </label>
       <input
@@ -587,7 +566,7 @@ function CompactNumericField({
         max={max}
         value={value}
         onChange={(e) => onChange(Number(e.target.value) || 0)}
-        className="mt-0.5 w-full bg-transparent text-sm font-bold text-slate-900 focus:outline-none dark:text-white"
+        className="mt-0.5 w-full bg-transparent text-base font-bold text-slate-900 focus:outline-none dark:text-white"
       />
     </div>
   );

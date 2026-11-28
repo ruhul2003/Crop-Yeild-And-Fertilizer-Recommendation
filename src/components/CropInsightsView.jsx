@@ -3,12 +3,6 @@
 import React, { useState } from "react";
 import { BarChart3, FlaskConical, Sprout, Droplets } from "lucide-react";
 import { CROP_OPTIONS, CROP_PROFILES } from "@/lib/cropEngine";
-import { CropName, SoilNPK } from "@/types/agriculture";
-
-interface CropInsightsViewProps {
-  currentCrop: CropName;
-  currentNpk: SoilNPK;
-}
 
 const SOIL_YIELD_BENCHMARKS = [
   { soil: "Loamy Soil", score: 100, note: "Optimal drainage & nutrient retention" },
@@ -19,11 +13,8 @@ const SOIL_YIELD_BENCHMARKS = [
   { soil: "Sandy Soil", score: 87, note: "Fast leaching; split fertilizer doses" },
 ];
 
-export default function CropInsightsView({
-  currentCrop,
-  currentNpk,
-}: CropInsightsViewProps) {
-  const [selectedCrop, setSelectedCrop] = useState<CropName>(currentCrop);
+export default function CropInsightsView({ currentCrop, currentNpk }) {
+  const [selectedCrop, setSelectedCrop] = useState(currentCrop);
   const profile = CROP_PROFILES[selectedCrop];
 
   const nutrients = [
@@ -56,10 +47,10 @@ export default function CropInsightsView({
             <BarChart3 className="h-5 w-5" />
           </span>
           <div>
-            <h2 className="text-lg font-bold text-slate-900 dark:text-white">
+            <h2 className="text-xl font-bold text-slate-900 dark:text-white">
               Crop &amp; Soil Nutrient Insights
             </h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <p className="text-sm text-slate-500 dark:text-slate-400">
               Compare your soil NPK profile against agronomy targets and soil
               suitability
             </p>
@@ -72,7 +63,7 @@ export default function CropInsightsView({
               key={crop}
               type="button"
               onClick={() => setSelectedCrop(crop)}
-              className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+              className={`rounded-lg px-3.5 py-1.5 text-sm font-semibold transition ${
                 selectedCrop === crop
                   ? "bg-gradient-to-r from-[#a3e635] to-[#65a30d] text-[#081509] shadow-sm"
                   : "border border-slate-200 bg-slate-50 text-slate-600 hover:text-slate-900 dark:border-white/10 dark:bg-[#0d1620] dark:text-slate-300 dark:hover:text-white"
@@ -91,11 +82,11 @@ export default function CropInsightsView({
           <div className="mb-5 flex items-center justify-between">
             <div className="flex items-center gap-2">
               <FlaskConical className="h-4 w-4 text-emerald-600 dark:text-[#a3e635]" />
-              <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+              <h3 className="text-base font-bold text-slate-900 dark:text-white">
                 Your Soil NPK vs. {selectedCrop} Target
               </h3>
             </div>
-            <span className="text-xs text-slate-500 dark:text-slate-400">
+            <span className="text-sm text-slate-500 dark:text-slate-400">
               kg / acre ratio
             </span>
           </div>
@@ -108,7 +99,7 @@ export default function CropInsightsView({
 
               return (
                 <div key={item.label} className="space-y-2">
-                  <div className="flex items-center justify-between text-xs">
+                  <div className="flex items-center justify-between text-sm">
                     <span className="font-semibold text-slate-700 dark:text-slate-200">
                       {item.label}
                     </span>
@@ -203,12 +194,12 @@ export default function CropInsightsView({
       <div className="overflow-hidden rounded-2xl border border-slate-200/90 bg-white/95 shadow-lg dark:border-white/10 dark:bg-[#121c27]/95">
         <div className="flex items-center gap-2 border-b border-slate-200 px-5 py-4 dark:border-white/10">
           <Droplets className="h-4 w-4 text-emerald-600 dark:text-[#a3e635]" />
-          <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+          <h3 className="text-base font-bold text-slate-900 dark:text-white">
             Dataset Crop Baseline Matrix
           </h3>
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
+          <table className="w-full text-left text-sm">
             <thead className="bg-slate-50 text-slate-500 dark:bg-[#0d1620] dark:text-slate-400">
               <tr>
                 <th className="px-5 py-3 font-semibold">Crop</th>

@@ -3,11 +3,7 @@
 import React from "react";
 import { Cpu, Database, Layers, ArrowRight, CheckCircle2 } from "lucide-react";
 
-export default function AboutView({
-  onGoPredict,
-}: {
-  onGoPredict: () => void;
-}) {
+export default function AboutView({ onGoPredict }) {
   const milestones = [
     {
       step: "Phase 1 (Complete)",
@@ -34,17 +30,17 @@ export default function AboutView({
       <div className="rounded-2xl border border-emerald-500/35 bg-gradient-to-br from-[#0e3f21] via-[#0b2616] to-[#081710] p-6 text-white shadow-xl">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="max-w-2xl space-y-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-black/30 px-3 py-1 text-xs font-semibold text-[#a3e635]">
-              <Cpu className="h-3.5 w-3.5" />
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-black/30 px-3.5 py-1 text-sm font-semibold text-[#a3e635]">
+              <Cpu className="h-4 w-4" />
               AgriMind System Architecture
             </span>
-            <h2 className="text-2xl font-bold tracking-tight">
+            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">
               Built for Multimodal Crop &amp; Soil AI
             </h2>
-            <p className="text-sm leading-relaxed text-emerald-100/80">
+            <p className="text-base leading-relaxed text-emerald-100/80">
               This frontend is structured with a clean API contract at{" "}
               <code className="rounded bg-black/40 px-1.5 py-0.5 font-mono text-lime-300">
-                src/app/api/predict/route.ts
+                src/app/api/predict/route.js
               </code>{" "}
               so you can plug in your Python-trained ML models without
               rewriting any UI components.
@@ -54,9 +50,9 @@ export default function AboutView({
           <button
             type="button"
             onClick={onGoPredict}
-            className="inline-flex items-center gap-2 rounded-full bg-[#a3e635] px-5 py-2.5 text-xs font-bold text-[#081509] shadow-lg transition hover:brightness-105"
+            className="inline-flex items-center gap-2 rounded-full bg-[#a3e635] px-5 py-3 text-sm font-bold text-[#081509] shadow-lg transition hover:brightness-105"
           >
-            Open Predict Mode
+            Open Predict Crop
             <ArrowRight className="h-4 w-4" />
           </button>
         </div>

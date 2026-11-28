@@ -14,16 +14,11 @@ import {
   INITIAL_HISTORY,
   INITIAL_PREDICTION,
 } from "@/lib/cropEngine";
-import {
-  NavSection,
-  PredictionInput,
-  PredictionResult,
-} from "@/types/agriculture";
 
 const HISTORY_STORAGE_KEY = "agrimind-prediction-history-v1";
 const HISTORY_EVENT = "agrimind-history-change";
 
-function subscribeHistory(callback: () => void) {
+function subscribeHistory(callback) {
   window.addEventListener("storage", callback);
   window.addEventListener(HISTORY_EVENT, callback);
   return () => {
@@ -32,7 +27,7 @@ function subscribeHistory(callback: () => void) {
   };
 }
 
-function getHistorySnapshot(): string {
+function getHistorySnapshot() {
   try {
     return localStorage.getItem(HISTORY_STORAGE_KEY) ?? "__INITIAL__";
   } catch {
@@ -40,18 +35,17 @@ function getHistorySnapshot(): string {
   }
 }
 
-function getHistoryServerSnapshot(): string {
+function getHistoryServerSnapshot() {
   return "__INITIAL__";
 }
 
 export default function AgriMindApp() {
-  const [activeSection, setActiveSection] = useState<NavSection>("home");
+  const [activeSection, setActiveSection] = useState("home");
   const [mobileOpen, setMobileOpen] = useState(false);
   const [isDark, setIsDark] = useState(true);
 
-  const [formInput, setFormInput] = useState<PredictionInput>(DEFAULT_INPUT);
-  const [currentResult, setCurrentResult] =
-    useState<PredictionResult>(INITIAL_PREDICTION);
+  const [formInput, setFormInput] = useState(DEFAULT_INPUT);
+  const [currentResult, setCurrentResult] = useState(INITIAL_PREDICTION);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
 
   const historyRaw = useSyncExternalStore(
@@ -60,17 +54,16 @@ export default function AgriMindApp() {
     getHistoryServerSnapshot
   );
 
-  const history = useMemo<PredictionResult[]>(() => {
+  const history = useMemo(() => {
     if (historyRaw === "__INITIAL__") return INITIAL_HISTORY;
     try {
-      const parsed = JSON.parse(historyRaw) as PredictionResult[];
+      const parsed = JSON.parse(historyRaw);
       return Array.isArray(parsed) ? parsed : INITIAL_HISTORY;
     } catch {
       return INITIAL_HISTORY;
     }
   }, [historyRaw]);
 
-  // Sync theme class onto <html>
   useEffect(() => {
     const root = document.documentElement;
     if (isDark) {
@@ -80,7 +73,7 @@ export default function AgriMindApp() {
     }
   }, [isDark]);
 
-  const persistHistory = (next: PredictionResult[]) => {
+  const persistHistory = (next) => {
     try {
       localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(next.slice(0, 25)));
       window.dispatchEvent(new Event(HISTORY_EVENT));
@@ -102,7 +95,7 @@ export default function AgriMindApp() {
       ]);
 
       if (!res.ok) throw new Error("Prediction failed");
-      const data = (await res.json()) as PredictionResult;
+      const data = await res.json();
       setCurrentResult(data);
       persistHistory([data, ...history]);
     } catch {
@@ -112,7 +105,7 @@ export default function AgriMindApp() {
     }
   };
 
-  const handleSelectSection = (section: NavSection) => {
+  const handleSelectSection = (section) => {
     setActiveSection(section);
     if (section === "fertilizer-yield") {
       setFormInput((prev) => ({ ...prev, mode: "fertilizer-yield" }));
@@ -121,7 +114,7 @@ export default function AgriMindApp() {
     }
   };
 
-  const handleLoadFromHistory = (item: PredictionResult) => {
+  const handleLoadFromHistory = (item) => {
     setCurrentResult(item);
     setFormInput({
       ...DEFAULT_INPUT,
@@ -131,7 +124,7 @@ export default function AgriMindApp() {
     setActiveSection("home");
   };
 
-  const handleDeleteHistoryItem = (id: string) => {
+  const handleDeleteHistoryItem = (id) => {
     persistHistory(history.filter((item) => item.id !== id));
   };
 
@@ -149,8 +142,8 @@ export default function AgriMindApp() {
         historyCount={history.length}
       />
 
-      <main className="flex-1 overflow-x-hidden px-4 py-4 sm:px-6 sm:py-5 lg:px-7">
-        <div className="mx-auto max-w-[1340px] space-y-6">
+      <main className="flex-1 overflow-x-hidden px-4 py-5 sm:px-7 sm:py-6 lg:px-8">
+        <div className="mx-auto w-full max-w-[1680px] space-y-6">
           <HeroBanner
             isDark={isDark}
             onToggleTheme={() => setIsDark((prev) => !prev)}

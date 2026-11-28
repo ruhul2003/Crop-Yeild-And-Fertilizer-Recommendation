@@ -2,21 +2,13 @@
 
 import React, { useState } from "react";
 import { History, Trash2, ArrowUpRight, Search, Sprout } from "lucide-react";
-import { PredictionResult } from "@/types/agriculture";
-
-interface HistoryViewProps {
-  history: PredictionResult[];
-  onLoadResult: (item: PredictionResult) => void;
-  onDeleteItem: (id: string) => void;
-  onClearAll: () => void;
-}
 
 export default function HistoryView({
   history,
   onLoadResult,
   onDeleteItem,
   onClearAll,
-}: HistoryViewProps) {
+}) {
   const [query, setQuery] = useState("");
 
   const filtered = history.filter((item) => {
@@ -38,10 +30,10 @@ export default function HistoryView({
             <History className="h-5 w-5" />
           </span>
           <div>
-            <h2 className="text-lg font-bold text-slate-900 dark:text-white">
+            <h2 className="text-xl font-bold text-slate-900 dark:text-white">
               Prediction History
             </h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <p className="text-sm text-slate-500 dark:text-slate-400">
               Saved crop yield predictions and fertilizer plans ({history.length})
             </p>
           </div>
@@ -55,7 +47,7 @@ export default function HistoryView({
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Filter crop or soil..."
-              className="rounded-xl border border-slate-200 bg-slate-50 py-2 pl-9 pr-3 text-xs text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none dark:border-white/10 dark:bg-[#0d1620] dark:text-white"
+              className="rounded-xl border border-slate-200 bg-slate-50 py-2 pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none dark:border-white/10 dark:bg-[#0d1620] dark:text-white"
             />
           </div>
 
@@ -63,7 +55,7 @@ export default function HistoryView({
             <button
               type="button"
               onClick={onClearAll}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs font-semibold text-rose-600 transition hover:bg-rose-500/20 dark:text-rose-300"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2 text-sm font-semibold text-rose-600 transition hover:bg-rose-500/20 dark:text-rose-300"
             >
               <Trash2 className="h-3.5 w-3.5" />
               Clear All
@@ -80,7 +72,7 @@ export default function HistoryView({
             No matching analyses found
           </p>
           <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-            Run a new crop analysis from Home or Predict to store it here.
+            Run a new crop analysis from Home or Predict Crop to store it here.
           </p>
         </div>
       ) : (

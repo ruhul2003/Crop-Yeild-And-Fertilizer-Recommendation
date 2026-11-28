@@ -1,12 +1,4 @@
-import {
-  CropName,
-  PredictionInput,
-  PredictionResult,
-  SamplePreset,
-  SoilType,
-} from "@/types/agriculture";
-
-export const CROP_OPTIONS: CropName[] = [
+export const CROP_OPTIONS = [
   "Rice",
   "Wheat",
   "Maize",
@@ -16,7 +8,7 @@ export const CROP_OPTIONS: CropName[] = [
   "Sugarcane",
 ];
 
-export const SOIL_OPTIONS: SoilType[] = [
+export const SOIL_OPTIONS = [
   "Loamy Soil",
   "Silty clay",
   "Clay Soil",
@@ -27,7 +19,7 @@ export const SOIL_OPTIONS: SoilType[] = [
   "Red Soil",
 ];
 
-export const SAMPLE_PRESETS: SamplePreset[] = [
+export const SAMPLE_PRESETS = [
   {
     id: "rice",
     label: "Rice Sample",
@@ -54,22 +46,7 @@ export const SAMPLE_PRESETS: SamplePreset[] = [
   },
 ];
 
-export interface CropProfile {
-  yieldRange: [number, number];
-  yieldUnit: string;
-  idealNpk: { n: number; p: number; k: number };
-  baseFertilizer: { urea: number; tsp: number; mop: number };
-  optimalPh: [number, number];
-  optimalTemp: [number, number];
-  optimalHumidity: [number, number];
-  optimalRainfall: [number, number];
-  applicationTime: string;
-  howToApply: string;
-  proTip: string;
-  defaultImage: string;
-}
-
-export const CROP_PROFILES: Record<CropName, CropProfile> = {
+export const CROP_PROFILES = {
   Rice: {
     yieldRange: [5.2, 5.8],
     yieldUnit: "Ton/Acre",
@@ -177,10 +154,7 @@ export const CROP_PROFILES: Record<CropName, CropProfile> = {
   },
 };
 
-const SOIL_MODIFIERS: Record<
-  SoilType,
-  { yieldFactor: number; nAdjust: number; pAdjust: number; kAdjust: number }
-> = {
+const SOIL_MODIFIERS = {
   "Loamy Soil": { yieldFactor: 1.0, nAdjust: 0, pAdjust: 0, kAdjust: 0 },
   "Silty clay": { yieldFactor: 0.96, nAdjust: 2, pAdjust: 1, kAdjust: 0 },
   "Clay Soil": { yieldFactor: 0.94, nAdjust: 4, pAdjust: 2, kAdjust: -2 },
@@ -191,21 +165,17 @@ const SOIL_MODIFIERS: Record<
   "Red Soil": { yieldFactor: 0.92, nAdjust: 6, pAdjust: 4, kAdjust: 3 },
 };
 
-function rangeDistance(value: number, [min, max]: [number, number]): number {
+function rangeDistance(value, [min, max]) {
   if (value >= min && value <= max) return 0;
   const span = Math.max(1, max - min);
   return value < min ? (min - value) / span : (value - max) / span;
 }
 
 /**
- * Predicts the best-fit crop from N, P, K, Temperature, Humidity, pH, and Rainfall
- * (matching the Kaggle Crop Recommendation dataset workflow).
+ * Predicts the best-fit crop from N, P, K, Temperature, Humidity, pH, and Rainfall.
  */
-export function recommendBestCrop(input: PredictionInput): {
-  crop: CropName;
-  confidence: number;
-} {
-  let bestCrop: CropName = input.cropName;
+export function recommendBestCrop(input) {
+  let bestCrop = input.cropName;
   let bestScore = Number.POSITIVE_INFINITY;
 
   for (const crop of CROP_OPTIONS) {
@@ -229,11 +199,7 @@ export function recommendBestCrop(input: PredictionInput): {
   return { crop: bestCrop, confidence };
 }
 
-function classifyFertilizerFormula(
-  nGap: number,
-  pGap: number,
-  kGap: number
-): string {
+function classifyFertilizerFormula(nGap, pGap, kGap) {
   if (nGap > 12 && pGap <= 5) return "Urea (High Nitrogen)";
   if (pGap > 10 && nGap > 5) return "DAP + Urea Blend";
   if (pGap > 10 && kGap > 10) return "14-35-14 NPK Complex";
@@ -242,7 +208,7 @@ function classifyFertilizerFormula(
   return "Urea + TSP + MOP";
 }
 
-export function runMockPrediction(input: PredictionInput): PredictionResult {
+export function runMockPrediction(input) {
   const mode = input.mode ?? "fertilizer-yield";
 
   let targetCrop = input.cropName;
@@ -274,7 +240,7 @@ export function runMockPrediction(input: PredictionInput): PredictionResult {
     problemLower.includes("curl") ||
     problemLower.includes("blight");
 
-  let plantHealth: PredictionResult["plantHealth"] = "Healthy";
+  let plantHealth = "Healthy";
   let healthYieldPenalty = 1.0;
 
   if (hasSpotOrDisease) {
@@ -287,8 +253,6 @@ export function runMockPrediction(input: PredictionInput): PredictionResult {
     modelConfidence = Math.min(modelConfidence, 92);
   }
 
-  // When using the classic dataset default (N=90, P=42, K=43, Rice, Loamy Soil),
-  // keep balanced Rice baseline (50 / 30 / 20 kg/acre) while adjusting for strong deficits.
   const nGap = profile.idealNpk.n - input.npk.n;
   const pGap = profile.idealNpk.p - input.npk.p;
   const kGap = profile.idealNpk.k - input.npk.k;
@@ -398,7 +362,7 @@ export function runMockPrediction(input: PredictionInput): PredictionResult {
   };
 }
 
-export const DEFAULT_INPUT: PredictionInput = {
+export const DEFAULT_INPUT = {
   mode: "fertilizer-yield",
   cropName: "Rice",
   soilType: "Loamy Soil",
@@ -415,12 +379,12 @@ export const DEFAULT_INPUT: PredictionInput = {
   season: "Kharif",
 };
 
-export const INITIAL_PREDICTION: PredictionResult = {
+export const INITIAL_PREDICTION = {
   ...runMockPrediction(DEFAULT_INPUT),
   id: "pred-initial-rice",
 };
 
-export const INITIAL_HISTORY: PredictionResult[] = [
+export const INITIAL_HISTORY = [
   INITIAL_PREDICTION,
   {
     ...runMockPrediction({

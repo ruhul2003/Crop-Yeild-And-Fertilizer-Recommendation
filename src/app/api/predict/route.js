@@ -1,10 +1,9 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import { runMockPrediction } from "@/lib/cropEngine";
-import { PredictionInput } from "@/types/agriculture";
 
-export async function POST(request: NextRequest) {
+export async function POST(request) {
   try {
-    const body = (await request.json()) as PredictionInput;
+    const body = await request.json();
 
     if (!body.npk || typeof body.temperature !== "number") {
       return NextResponse.json(
