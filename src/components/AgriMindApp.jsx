@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { Menu, Sun, Moon } from "lucide-react";
 import Sidebar from "./Sidebar";
 import HeroBanner from "./HeroBanner";
 import RecommendationForm from "./RecommendationForm";
@@ -144,16 +145,65 @@ export default function AgriMindApp() {
 
       <main className="flex-1 overflow-x-hidden px-4 py-5 sm:px-7 sm:py-6 lg:px-8">
         <div className="mx-auto w-full max-w-[1680px] space-y-6">
-          <HeroBanner
-            isDark={isDark}
-            onToggleTheme={() => setIsDark((prev) => !prev)}
-            onOpenMobileNav={() => setMobileOpen(true)}
-            plantHealth={
-              currentResult.plantHealth === "Healthy"
-                ? "Healthy Crop"
-                : currentResult.plantHealth
-            }
-          />
+          {activeSection === "home" ? (
+            <HeroBanner
+              isDark={isDark}
+              onToggleTheme={() => setIsDark((prev) => !prev)}
+              onOpenMobileNav={() => setMobileOpen(true)}
+              plantHealth={
+                currentResult.plantHealth === "Healthy"
+                  ? "Healthy Crop"
+                  : currentResult.plantHealth
+              }
+            />
+          ) : (
+            <header className="flex items-center justify-between rounded-2xl border border-slate-200/90 bg-white/95 px-5 py-3.5 shadow-sm dark:border-white/10 dark:bg-[#121c27]/95">
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => setMobileOpen(true)}
+                  aria-label="Open menu"
+                  className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-slate-100 text-slate-700 hover:bg-slate-200 lg:hidden dark:border-white/10 dark:bg-white/5 dark:text-white dark:hover:bg-white/10"
+                >
+                  <Menu className="h-5 w-5" />
+                </button>
+                <h1 className="text-lg font-bold tracking-tight text-slate-900 sm:text-xl dark:text-white">
+                  {activeSection === "fertilizer-yield" && "Fertilizer & Yield"}
+                  {activeSection === "predict-crop" && "Predict Crop"}
+                  {activeSection === "insights" && "Crop Insights"}
+                  {activeSection === "history" && "History"}
+                  {activeSection === "about" && "About"}
+                </h1>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setIsDark((prev) => !prev)}
+                aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
+                title={isDark ? "Switch to light mode" : "Switch to dark mode"}
+                className="flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-100 p-1 transition hover:border-lime-400/50 dark:border-white/15 dark:bg-black/45"
+              >
+                <span
+                  className={`flex h-7 w-7 items-center justify-center rounded-full transition ${
+                    !isDark
+                      ? "bg-amber-400 text-slate-950 shadow-sm"
+                      : "text-amber-300/75 hover:text-amber-300"
+                  }`}
+                >
+                  <Sun className="h-4 w-4" />
+                </span>
+                <span
+                  className={`flex h-7 w-7 items-center justify-center rounded-full transition ${
+                    isDark
+                      ? "bg-slate-700 text-white shadow-sm"
+                      : "text-slate-500 hover:text-slate-900"
+                  }`}
+                >
+                  <Moon className="h-4 w-4" />
+                </span>
+              </button>
+            </header>
+          )}
 
           {activeSection === "home" && (
             <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
