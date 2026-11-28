@@ -9,6 +9,7 @@ import {
   Code2,
   Sparkles,
   CalendarRange,
+  Waves,
 } from "lucide-react";
 import { PredictionInput, PredictionResult } from "@/types/agriculture";
 import RecommendationForm from "./RecommendationForm";
@@ -37,19 +38,20 @@ export default function PredictAdvancedView({
   isAnalyzing,
 }: PredictAdvancedViewProps) {
   const payloadPreview = {
-    crop_name: input.cropName,
+    mode: input.mode,
+    crop_type: input.mode === "crop-recommendation" ? null : input.cropName,
     soil_type: input.soilType,
     land_area_acre: input.landArea,
-    N: input.npk.n,
-    P: input.npk.p,
-    K: input.npk.k,
-    ph: input.ph ?? 6.4,
-    temperature_c: input.temperature ?? 27,
-    humidity_pct: input.humidity ?? 78,
-    rainfall_mm: input.rainfall ?? 195,
+    nitrogen_N: input.npk.n,
+    phosphorus_P: input.npk.p,
+    potassium_K: input.npk.k,
+    temperature: input.temperature,
+    humidity: input.humidity,
+    moisture: input.moisture,
+    ph: input.ph,
+    rainfall: input.rainfall,
     season: input.season ?? "Kharif",
     problem_notes: input.problemDescription || null,
-    has_image: Boolean(input.imageUrl),
   };
 
   return (
@@ -63,11 +65,11 @@ export default function PredictAdvancedView({
             </span>
             <div>
               <h2 className="text-base font-bold text-slate-900 dark:text-white">
-                Extended Dataset Features (Python ML Ready)
+                Extended Dataset Sliders (Python ML Ready)
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Adjust climate &amp; soil parameters matching standard crop
-                yield &amp; fertilizer datasets
+                Fine-tune Nitrogen, Phosphorus, Potassium, Temperature,
+                Humidity, Moisture, pH, and Rainfall
               </p>
             </div>
           </div>
@@ -96,46 +98,56 @@ export default function PredictAdvancedView({
           </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
           <SliderCard
             icon={FlaskConical}
-            label="Soil pH"
-            value={input.ph ?? 6.4}
+            label="pH"
+            value={input.ph}
             min={3.5}
             max={9.0}
             step={0.1}
             unit="pH"
-            onChange={(val) => onChange({ ...input, ph: val })}
+            onChange={(ph) => onChange({ ...input, ph })}
           />
           <SliderCard
             icon={Thermometer}
             label="Temperature"
-            value={input.temperature ?? 27}
+            value={input.temperature}
             min={8}
             max={45}
             step={0.5}
             unit="°C"
-            onChange={(val) => onChange({ ...input, temperature: val })}
+            onChange={(temperature) => onChange({ ...input, temperature })}
           />
           <SliderCard
             icon={Droplets}
             label="Humidity"
-            value={input.humidity ?? 78}
+            value={input.humidity}
             min={20}
             max={100}
             step={1}
             unit="%"
-            onChange={(val) => onChange({ ...input, humidity: val })}
+            onChange={(humidity) => onChange({ ...input, humidity })}
+          />
+          <SliderCard
+            icon={Waves}
+            label="Moisture"
+            value={input.moisture}
+            min={10}
+            max={140}
+            step={1}
+            unit=""
+            onChange={(moisture) => onChange({ ...input, moisture })}
           />
           <SliderCard
             icon={CloudRain}
             label="Rainfall"
-            value={input.rainfall ?? 195}
+            value={input.rainfall}
             min={20}
             max={350}
             step={5}
             unit="mm"
-            onChange={(val) => onChange({ ...input, rainfall: val })}
+            onChange={(rainfall) => onChange({ ...input, rainfall })}
           />
         </div>
       </div>
@@ -199,7 +211,8 @@ function SliderCard({
           {label}
         </span>
         <span className="font-mono text-xs font-bold text-emerald-700 dark:text-[#a3e635]">
-          {value} {unit}
+          {value}
+          {unit ? ` ${unit}` : ""}
         </span>
       </div>
       <input
@@ -213,10 +226,12 @@ function SliderCard({
       />
       <div className="mt-1 flex justify-between text-[10px] text-slate-400">
         <span>
-          {min} {unit}
+          {min}
+          {unit ? ` ${unit}` : ""}
         </span>
         <span>
-          {max} {unit}
+          {max}
+          {unit ? ` ${unit}` : ""}
         </span>
       </div>
     </div>

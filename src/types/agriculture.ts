@@ -1,5 +1,7 @@
 export type NavSection = "home" | "predict" | "insights" | "history" | "about";
 
+export type PredictionMode = "fertilizer-yield" | "crop-recommendation";
+
 export type CropName =
   | "Rice"
   | "Wheat"
@@ -11,11 +13,13 @@ export type CropName =
 
 export type SoilType =
   | "Loamy Soil"
+  | "Silty clay"
   | "Clay Soil"
   | "Sandy Soil"
   | "Silt Soil"
   | "Peaty Soil"
-  | "Black Soil";
+  | "Black Soil"
+  | "Red Soil";
 
 export interface SoilNPK {
   n: number;
@@ -24,18 +28,19 @@ export interface SoilNPK {
 }
 
 export interface PredictionInput {
+  mode: PredictionMode;
   cropName: CropName;
   soilType: SoilType;
   landArea: number;
   npk: SoilNPK;
+  temperature: number;
+  humidity: number;
+  moisture: number;
+  ph: number;
+  rainfall: number;
   problemDescription: string;
   imageUrl: string;
   imageName?: string;
-  // Optional extended environmental parameters for dataset/Python ML model
-  ph?: number;
-  temperature?: number;
-  humidity?: number;
-  rainfall?: number;
   season?: "Kharif" | "Rabi" | "Zaid" | "Annual";
 }
 
@@ -49,7 +54,9 @@ export interface FertilizerDosage {
 export interface PredictionResult {
   id: string;
   timestamp: string;
+  mode: PredictionMode;
   cropIdentified: CropName;
+  recommendedFertilizerLabel: string;
   plantHealth: "Healthy" | "Moderate Stress" | "Nutrient Deficient";
   confidence: number;
   estimatedYieldMin: number;

@@ -6,9 +6,9 @@ export async function POST(request: NextRequest) {
   try {
     const body = (await request.json()) as PredictionInput;
 
-    if (!body.cropName || !body.soilType) {
+    if (!body.npk || typeof body.temperature !== "number") {
       return NextResponse.json(
-        { error: "Crop name and soil type are required." },
+        { error: "NPK and climate inputs are required." },
         { status: 400 }
       );
     }

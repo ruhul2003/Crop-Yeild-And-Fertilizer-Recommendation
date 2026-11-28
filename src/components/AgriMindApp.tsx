@@ -114,7 +114,11 @@ export default function AgriMindApp() {
 
   const handleLoadFromHistory = (item: PredictionResult) => {
     setCurrentResult(item);
-    setFormInput(item.inputSnapshot);
+    setFormInput({
+      ...DEFAULT_INPUT,
+      ...item.inputSnapshot,
+      npk: { ...DEFAULT_INPUT.npk, ...item.inputSnapshot?.npk },
+    });
     setActiveSection("home");
   };
 

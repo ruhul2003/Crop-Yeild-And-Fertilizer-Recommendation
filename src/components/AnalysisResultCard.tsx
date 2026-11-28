@@ -25,6 +25,7 @@ export default function AnalysisResultCard({
 }: AnalysisResultCardProps) {
   const isHealthy = result.plantHealth === "Healthy";
   const showTotal = Math.abs(result.inputSnapshot.landArea - 1) > 0.01;
+  const isCropRecMode = result.mode === "crop-recommendation";
 
   return (
     <div className="relative flex flex-col justify-between overflow-hidden rounded-2xl border border-emerald-500/45 bg-gradient-to-br from-[#0e4223] via-[#0a2917] to-[#071910] p-5 text-white shadow-[0_0_40px_rgba(16,185,129,0.14)] sm:p-6">
@@ -45,15 +46,17 @@ export default function AnalysisResultCard({
             <SparklesSpinner />
           </div>
           <p className="mt-3 text-sm font-semibold text-white">
-            Running Crop &amp; Nutrient Inference...
+            {isCropRecMode
+              ? "Predicting Best Crop for Your Soil..."
+              : "Running Crop & Nutrient Inference..."}
           </p>
           <p className="mt-1 text-xs text-emerald-200/70">
-            Evaluating leaf texture, soil type, and NPK balance
+            Evaluating NPK, climate, moisture, and pH conditions
           </p>
         </div>
       )}
 
-      <div className="relative z-10 space-y-5">
+      <div className="relative z-10 space-y-4">
         {/* Header */}
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-3.5">
@@ -62,7 +65,7 @@ export default function AnalysisResultCard({
             </span>
             <div>
               <h2 className="text-xl font-bold tracking-tight text-white sm:text-2xl">
-                Analysis Complete!
+                {isCropRecMode ? "Crop Predicted!" : "Analysis Complete!"}
               </h2>
               <p className="text-xs text-emerald-100/75 sm:text-sm">
                 Here&apos;s your personalized recommendation
@@ -86,11 +89,13 @@ export default function AnalysisResultCard({
             />
           </div>
 
-          <div className="space-y-3.5 sm:col-span-6">
+          <div className="space-y-3 sm:col-span-6">
             <div className="flex items-start gap-3">
               <Sprout className="mt-0.5 h-5 w-5 shrink-0 text-[#a3e635]" />
               <div>
-                <p className="text-xs text-emerald-200/75">Crop Identified</p>
+                <p className="text-xs text-emerald-200/75">
+                  {isCropRecMode ? "Recommended Crop" : "Crop Identified"}
+                </p>
                 <p className="text-base font-bold text-white">
                   {result.cropIdentified}
                 </p>
@@ -138,20 +143,41 @@ export default function AnalysisResultCard({
           </div>
         </div>
 
+        {/* Snapshot of input environment parameters */}
+        <div className="flex flex-wrap items-center gap-2 text-[11px] text-emerald-100/85">
+          <span className="rounded-lg border border-emerald-400/20 bg-black/20 px-2.5 py-1">
+            NPK: {result.inputSnapshot.npk.n}-{result.inputSnapshot.npk.p}-
+            {result.inputSnapshot.npk.k}
+          </span>
+          <span className="rounded-lg border border-emerald-400/20 bg-black/20 px-2.5 py-1">
+            Temp: {result.inputSnapshot.temperature}°C
+          </span>
+          <span className="rounded-lg border border-emerald-400/20 bg-black/20 px-2.5 py-1">
+            Humidity: {result.inputSnapshot.humidity}%
+          </span>
+          <span className="rounded-lg border border-emerald-400/20 bg-black/20 px-2.5 py-1">
+            Moisture: {result.inputSnapshot.moisture}
+          </span>
+          <span className="rounded-lg border border-emerald-400/20 bg-black/20 px-2.5 py-1">
+            pH: {result.inputSnapshot.ph}
+          </span>
+          <span className="rounded-lg border border-emerald-400/20 bg-black/20 px-2.5 py-1">
+            Rain: {result.inputSnapshot.rainfall} mm
+          </span>
+        </div>
+
         {/* Fertilizer Recommendation Box */}
         <div className="rounded-xl border border-emerald-400/20 bg-black/25 p-4 backdrop-blur-sm">
-          <div className="mb-3 flex items-center justify-between">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <FlaskConical className="h-4 w-4 text-[#a3e635]" />
               <h3 className="text-sm font-bold text-[#d9f99d]">
                 Fertilizer Recommendation
               </h3>
             </div>
-            {showTotal && (
-              <span className="text-[11px] text-emerald-200/70">
-                Area: {result.inputSnapshot.landArea} Acre
-              </span>
-            )}
+            <span className="rounded-full border border-lime-400/25 bg-lime-400/10 px-2.5 py-0.5 text-[11px] font-semibold text-[#a3e635]">
+              {result.recommendedFertilizerLabel}
+            </span>
           </div>
 
           <div className="grid grid-cols-3 divide-x divide-emerald-500/20 text-center">
