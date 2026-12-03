@@ -1,0 +1,65 @@
+district,station_name,station_number,latitude,longitude,altitude_m,x_btm_m,y_btm_m,n_districts_sharing_station,station_in_district,nearest_station,nearest_station_number,km_centre_to_assigned,km_centre_to_nearest
+Bagerhat,Khulna,41947,22.78,89.53,2,452055.0,519348.7,2,False,Khulna,41947,50.2,50.2
+Bandarban,Chittagong,41977,22.35,91.82,33,687721.5,472695.9,2,False,Cox's Bazar,41992,82.2,61.3
+Barguna,Khepupara,41984,21.98,90.23,3,523768.4,430150.6,1,False,Khepupara,41984,21.1,21.1
+Barisal,Barisal,41950,22.72,90.37,4,537560.1,512782.7,3,True,Barisal,41950,10.5,10.5
+Bhola,Bhola,41951,22.68,90.65,4,567093.5,508097.5,1,True,Bhola,41951,39.0,39.0
+Bogra,Bogra,41883,24.85,89.37,20,436290.1,747853.0,4,True,Bogra,41883,3.0,3.0
+Brahmanbaria,Comilla,41933,23.48,91.19,10,621445.2,596963.4,2,False,Comilla,41933,53.4,53.4
+Chandpur,Chandpur,41941,23.23,90.7,4,571436.4,569289.8,1,True,Chandpur,41941,8.7,8.7
+Chapai Nawabganj,Rajshahi,41895,24.35,88.56,20,353944.9,693386.6,2,False,Rajshahi,41895,50.3,50.3
+Chittagong,Chittagong,41977,22.35,91.82,33,687721.5,472695.9,2,True,Chittagong,41977,10.4,10.4
+Chuadanga,Jessore,41936,23.17,89.22,7,420062.7,562498.8,6,False,Ishurdi,41907,61.6,61.2
+Comilla,Comilla,41933,23.48,91.19,10,621445.2,596963.4,2,True,Comilla,41933,16.6,16.6
+Cox's Bazar,Cox's Bazar,41992,21.43,91.93,4,700183.3,370938.2,1,True,Cox's Bazar,41992,15.1,15.1
+Dhaka,Dhaka,41923,23.78,90.39,9,540098.6,629248.4,6,True,Dhaka,41923,14.2,14.2
+Dinajpur,Dinajpur,41863,25.63,88.66,37,365790.2,834718.0,3,True,Dinajpur,41863,12.7,12.7
+Faridpur,Faridpur,41929,23.61,89.84,9,483877.3,610719.3,2,True,Faridpur,41929,14.5,14.5
+Feni,Feni,41943,23.03,91.42,6,645635.8,546936.4,1,True,Feni,41943,3.5,3.5
+Gaibandha,Rangpur,41859,25.73,89.23,34,422943.2,846037.9,5,False,Bogra,41883,55.2,51.5
+Gazipur,Dhaka,41923,23.78,90.39,9,540098.6,629248.4,6,False,Dhaka,41923,35.7,35.7
+Gopalganj,Madaripur,41939,23.17,90.18,7,518451.7,561905.7,3,False,Madaripur,41939,29.6,29.6
+Habiganj,Srimangal,41915,24.3,91.73,23,675531.1,688235.9,2,False,Srimangal,41915,31.3,31.3
+Jamalpur,Mymensingh,41886,24.75,90.41,19,540975.3,737535.8,5,False,Bogra,41883,62.1,50.0
+Jessore,Jessore,41936,23.17,89.22,7,420062.7,562498.8,6,True,Jessore,41936,10.0,10.0
+Jhalokati,Barisal,41950,22.72,90.37,4,537560.1,512782.7,3,False,Barisal,41950,25.1,25.1
+Jhenaidah,Jessore,41936,23.17,89.22,7,420062.7,562498.8,6,False,Jessore,41936,37.8,37.8
+Joypurhat,Bogra,41883,24.85,89.37,20,436290.1,747853.0,4,False,Bogra,41883,39.5,39.5
+Khagrachhari,Rangamati,41966,22.63,92.2,69,725848.4,504300.4,2,False,Feni,41943,64.3,56.5
+Khulna,Khulna,41947,22.78,89.53,2,452055.0,519348.7,2,True,Khulna,41947,35.2,35.2
+Kishoreganj,Mymensingh,41886,24.75,90.41,19,540975.3,737535.8,5,False,Mymensingh,41886,67.9,67.9
+Kurigram,Rangpur,41859,25.73,89.23,34,422943.2,846037.9,5,False,Rangpur,41859,47.1,47.1
+Kushtia,Ishurdi,41907,24.13,89.05,14,403930.4,668432.5,3,False,Ishurdi,41907,23.1,23.1
+Lakshmipur,Maijdee Court,41953,22.87,91.1,5,613058.0,529378.8,2,False,Maijdee Court,41953,25.2,25.2
+Lalmonirhat,Rangpur,41859,25.73,89.23,34,422943.2,846037.9,5,False,Rangpur,41859,36.8,36.8
+Madaripur,Madaripur,41939,23.17,90.18,7,518451.7,561905.7,3,True,Madaripur,41939,5.5,5.5
+Magura,Jessore,41936,23.17,89.22,7,420062.7,562498.8,6,False,Jessore,41936,37.3,37.3
+Manikganj,Dhaka,41923,23.78,90.39,9,540098.6,629248.4,6,False,Faridpur,41929,45.4,28.2
+Meherpur,Jessore,41936,23.17,89.22,7,420062.7,562498.8,6,False,Ishurdi,41907,86.6,51.0
+Moulvibazar,Srimangal,41915,24.3,91.73,23,675531.1,688235.9,2,True,Srimangal,41915,27.4,27.4
+Munshiganj,Dhaka,41923,23.78,90.39,9,540098.6,629248.4,6,False,Dhaka,41923,28.2,28.2
+Mymensingh,Mymensingh,41886,24.75,90.41,19,540975.3,737535.8,5,True,Mymensingh,41886,5.9,5.9
+Naogaon,Bogra,41883,24.85,89.37,20,436290.1,747853.0,4,False,Bogra,41883,62.7,62.7
+Narail,Jessore,41936,23.17,89.22,7,420062.7,562498.8,6,False,Jessore,41936,37.1,37.1
+Narayanganj,Dhaka,41923,23.78,90.39,9,540098.6,629248.4,6,False,Dhaka,41923,20.2,20.2
+Narsingdi,Dhaka,41923,23.78,90.39,9,540098.6,629248.4,6,False,Dhaka,41923,46.1,46.1
+Natore,Ishurdi,41907,24.13,89.05,14,403930.4,668432.5,3,False,Ishurdi,41907,27.9,27.9
+Netrokona,Mymensingh,41886,24.75,90.41,19,540975.3,737535.8,5,False,Mymensingh,41886,45.9,45.9
+Nilphamari,Rangpur,41859,25.73,89.23,34,422943.2,846037.9,5,False,Rangpur,41859,44.4,44.4
+Noakhali,Maijdee Court,41953,22.87,91.1,5,613058.0,529378.8,2,True,Maijdee Court,41953,19.6,19.6
+Pabna,Ishurdi,41907,24.13,89.05,14,403930.4,668432.5,3,True,Ishurdi,41907,35.1,35.1
+Panchagarh,Dinajpur,41863,25.63,88.66,37,365790.2,834718.0,3,False,Dinajpur,41863,72.9,72.9
+Patuakhali,Patuakhali,41960,22.36,90.34,3,534986.1,472575.7,1,True,Patuakhali,41960,19.6,19.6
+Pirojpur,Barisal,41950,22.72,90.37,4,537560.1,512782.7,3,False,Patuakhali,41960,43.9,40.5
+Rajbari,Faridpur,41929,23.61,89.84,9,483877.3,610719.3,2,False,Faridpur,41929,31.2,31.2
+Rajshahi,Rajshahi,41895,24.35,88.56,20,353944.9,693386.6,2,True,Rajshahi,41895,15.8,15.8
+Rangamati,Rangamati,41966,22.63,92.2,69,725848.4,504300.4,2,True,Rangamati,41966,23.6,23.6
+Rangpur,Rangpur,41859,25.73,89.23,34,422943.2,846037.9,5,True,Rangpur,41859,8.9,8.9
+Satkhira,Satkhira,41958,22.72,89.08,4,405181.5,512284.4,1,True,Satkhira,41958,37.8,37.8
+Shariatpur,Madaripur,41939,23.17,90.18,7,518451.7,561905.7,3,False,Madaripur,41939,24.9,24.9
+Sherpur,Mymensingh,41886,24.75,90.41,19,540975.3,737535.8,5,False,Mymensingh,41886,50.0,50.0
+Sirajganj,Bogra,41883,24.85,89.37,20,436290.1,747853.0,4,False,Tangail,41909,55.8,36.1
+Sunamganj,Sylhet,41891,24.9,91.88,35,689697.0,755410.0,2,False,Sylhet,41891,54.1,54.1
+Sylhet,Sylhet,41891,24.9,91.88,35,689697.0,755410.0,2,True,Sylhet,41891,11.0,11.0
+Tangail,Tangail,41909,24.25,89.92,10,492198.0,681463.8,1,True,Tangail,41909,14.2,14.2
+Thakurgaon,Dinajpur,41863,25.63,88.66,37,365790.2,834718.0,3,False,Dinajpur,41863,50.8,50.8

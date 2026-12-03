@@ -10,13 +10,9 @@ import PredictAdvancedView from "./PredictAdvancedView";
 import CropInsightsView from "./CropInsightsView";
 import HistoryView from "./HistoryView";
 import AboutView from "./AboutView";
-import {
-  DEFAULT_INPUT,
-  INITIAL_HISTORY,
-  INITIAL_PREDICTION,
-} from "@/lib/cropEngine";
+import { DEFAULT_INPUT } from "@/lib/cropEngine";
 
-const HISTORY_STORAGE_KEY = "agrimind-prediction-history-v1";
+const HISTORY_STORAGE_KEY = "agrimind-prediction-history-v2";
 const HISTORY_EVENT = "agrimind-history-change";
 
 function subscribeHistory(callback) {
@@ -30,14 +26,14 @@ function subscribeHistory(callback) {
 
 function getHistorySnapshot() {
   try {
-    return localStorage.getItem(HISTORY_STORAGE_KEY) ?? "__INITIAL__";
+    return localStorage.getItem(HISTORY_STORAGE_KEY) ?? "[]";
   } catch {
-    return "__INITIAL__";
+    return "[]";
   }
 }
 
 function getHistoryServerSnapshot() {
-  return "__INITIAL__";
+  return "[]";
 }
 
 export default function AgriMindApp() {
@@ -46,7 +42,8 @@ export default function AgriMindApp() {
   const [isDark, setIsDark] = useState(true);
 
   const [formInput, setFormInput] = useState(DEFAULT_INPUT);
-  const [currentResult, setCurrentResult] = useState(INITIAL_PREDICTION);
+  const [currentResult, setCurrentResult] = useState(null);
+  const [analysisError, setAnalysisError] = useState(null);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
 
   const historyRaw = useSyncExternalStore(
@@ -56,12 +53,11 @@ export default function AgriMindApp() {
   );
 
   const history = useMemo(() => {
-    if (historyRaw === "__INITIAL__") return INITIAL_HISTORY;
     try {
       const parsed = JSON.parse(historyRaw);
-      return Array.isArray(parsed) ? parsed : INITIAL_HISTORY;
+      return Array.isArray(parsed) ? parsed : [];
     } catch {
-      return INITIAL_HISTORY;
+      return [];
     }
   }, [historyRaw]);
 
@@ -85,22 +81,27 @@ export default function AgriMindApp() {
 
   const handleAnalyze = async () => {
     setIsAnalyzing(true);
+    setAnalysisError(null);
     try {
-      const [res] = await Promise.all([
-        fetch("/api/predict", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(formInput),
-        }),
-        new Promise((resolve) => setTimeout(resolve, 450)),
-      ]);
+      const res = await fetch("/api/predict", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(formInput),
+      });
 
-      if (!res.ok) throw new Error("Prediction failed");
       const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data?.error || "Prediction request failed.");
+      }
+
       setCurrentResult(data);
       persistHistory([data, ...history]);
-    } catch {
-      // Keep UI responsive even on transient error
+    } catch (err) {
+      setAnalysisError(
+        err instanceof Error
+          ? err.message
+          : "Unable to reach Python ML backend."
+      );
     } finally {
       setIsAnalyzing(false);
     }
@@ -166,9 +167,11 @@ export default function AgriMindApp() {
               onToggleTheme={() => setIsDark((prev) => !prev)}
               onOpenMobileNav={() => setMobileOpen(true)}
               plantHealth={
-                currentResult.plantHealth === "Healthy"
-                  ? "Healthy Crop"
-                  : currentResult.plantHealth
+                currentResult
+                  ? currentResult.plantHealth === "Healthy"
+                    ? "Healthy Crop"
+                    : currentResult.plantHealth
+                  : "AI Engine Ready"
               }
             />
           ) : (
@@ -234,6 +237,7 @@ export default function AgriMindApp() {
               />
               <AnalysisResultCard
                 result={currentResult}
+                error={analysisError}
                 isAnalyzing={isAnalyzing}
               />
             </div>
@@ -244,6 +248,7 @@ export default function AgriMindApp() {
               input={formInput}
               onChange={setFormInput}
               result={currentResult}
+              error={analysisError}
               onSubmit={handleAnalyze}
               isAnalyzing={isAnalyzing}
               title="Fertilizer & Yield Recommendation"
@@ -256,6 +261,7 @@ export default function AgriMindApp() {
               input={formInput}
               onChange={setFormInput}
               result={currentResult}
+              error={analysisError}
               onSubmit={handleAnalyze}
               isAnalyzing={isAnalyzing}
               title="Predict Best Crop"

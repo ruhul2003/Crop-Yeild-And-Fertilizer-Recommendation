@@ -8,6 +8,7 @@ export default function PredictAdvancedView({
   input,
   onChange,
   result,
+  error,
   onSubmit,
   isAnalyzing,
 }) {
@@ -23,6 +24,7 @@ export default function PredictAdvancedView({
       />
       <AnalysisResultCard
         result={result}
+        error={error}
         isAnalyzing={isAnalyzing}
         compact
       />

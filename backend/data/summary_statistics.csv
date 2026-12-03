@@ -1,0 +1,25 @@
+table,variable,n,mean,sd,min,q1,median,q3,max
+"climate (station-year, n=26x40)",max_temp_upper_c,1040,33.589,0.8975,31.1417,32.9896,33.5333,34.1688,36.2167
+"climate (station-year, n=26x40)",min_temp_c,1040,21.3826,0.8391,19.0917,20.8083,21.375,21.9333,23.7667
+"climate (station-year, n=26x40)",rainfall_mm,1040,192.5453,62.1645,91.9167,149.25,177.7916,218.1875,458.0833
+"climate (station-year, n=26x40)",relative_humidity_pct,1040,80.5312,2.7064,70.5833,78.75,80.5833,82.5833,88.8333
+"climate (station-year, n=26x40)",wind_speed,1040,1.2519,0.4337,0.4333,0.9333,1.175,1.475,3.5
+"climate (station-year, n=26x40)",cloud_coverage_okta,1040,3.6218,0.3332,2.7583,3.3833,3.6333,3.8417,4.7333
+"climate (station-year, n=26x40)",bright_sunshine_hours,1040,5.9826,0.4908,4.45,5.6479,5.975,6.3333,7.6667
+crop_aman (district-year),area_acres,2560,218483.6719,147084.7358,10335.0,99102.75,196390.0,299551.75,743120.0
+crop_aman (district-year),production_t,2560,173799.5191,132668.6757,6485.0,72464.75,144814.0,237448.0,866580.0
+crop_aman (district-year),yield_t_per_acre,2560,0.7853,0.2003,0.3467,0.6245,0.7695,0.9304,1.4293
+crop_aus (district-year),area_acres,2560,58603.091,41976.5736,4335.0,27931.0,47221.0,76162.25,293640.0
+crop_aus (district-year),production_t,2560,36195.3754,24674.5098,2505.0,18959.5,31420.0,45905.5,176927.0
+crop_aus (district-year),yield_t_per_acre,2560,0.6688,0.2347,0.2639,0.4785,0.6228,0.8272,1.4979
+crop_boro (district-year),area_acres,2560,142282.3406,132182.1259,4465.0,46757.25,103912.5,187034.75,678467.0
+crop_boro (district-year),production_t,2560,206335.1656,200934.9605,4695.0,60642.0,145220.0,276642.25,1328006.0
+crop_boro (district-year),production_short_tons,2560,227445.5869,221492.8797,5175.3516,66846.3625,160077.6485,304945.8813,1463876.035
+crop_boro (district-year),yield_short_tons_per_acre,2560,1.5456,0.2909,0.8987,1.3162,1.5212,1.7599,2.5982
+crop_boro (district-year),yield_t_per_acre,2560,1.4022,0.2639,0.8153,1.1941,1.38,1.5965,2.357
+crop_jute (district-year),area_acres,2560,22815.1598,29717.5344,327.0,2772.25,11292.5,34211.75,244244.0
+crop_jute (district-year),production_bales,2560,92437.8309,136903.3164,690.0,9417.5,41067.5,131043.75,1364161.0
+crop_jute (district-year),yield_bales_per_acre,2560,3.6919,0.7569,1.6282,3.1245,3.6613,4.2375,5.9239
+crop_potato (district-year),area_acres,2560,11277.384,22597.1861,110.0,1025.0,2880.0,8586.5,169544.0
+crop_potato (district-year),production_t,2560,79396.6566,185550.4729,285.0,4445.0,14455.0,52304.25,1637714.0
+crop_potato (district-year),yield_t_per_acre,2560,5.3637,1.7052,2.0339,4.0285,5.1483,6.5705,10.7195

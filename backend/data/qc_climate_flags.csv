@@ -1,0 +1,5 @@
+station_name,year,variable,bmd_value,reference,reference_value,z_of_difference
+Bhola,1988,cloud_coverage_okta,4.433333,CRU TS 4.10,4.067,3.43
+Comilla,1994,relative_humidity_pct,75.66667,CRU TS 4.10,78.487,-3.03
+Maijdee Court,1988,max_temp_upper_c,31.23333,CRU TS 4.10,30.25,-3.23
+Mymensingh,2022,max_temp_upper_c,,CRU TS 4.10,30.3,3.06

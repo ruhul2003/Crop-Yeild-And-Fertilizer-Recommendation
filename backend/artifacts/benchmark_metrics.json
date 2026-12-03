@@ -1,0 +1,188 @@
+{
+  "dataset_rows": 12800,
+  "crops": [
+    "Aman",
+    "Aus",
+    "Boro",
+    "Jute",
+    "Potato"
+  ],
+  "districts": [
+    "Bagerhat",
+    "Bandarban",
+    "Barguna",
+    "Barisal",
+    "Bhola",
+    "Bogra",
+    "Brahmanbaria",
+    "Chandpur",
+    "Chapai Nawabganj",
+    "Chittagong",
+    "Chuadanga",
+    "Comilla",
+    "Cox's Bazar",
+    "Dhaka",
+    "Dinajpur",
+    "Faridpur",
+    "Feni",
+    "Gaibandha",
+    "Gazipur",
+    "Gopalganj",
+    "Habiganj",
+    "Jamalpur",
+    "Jessore",
+    "Jhalokati",
+    "Jhenaidah",
+    "Joypurhat",
+    "Khagrachhari",
+    "Khulna",
+    "Kishoreganj",
+    "Kurigram",
+    "Kushtia",
+    "Lakshmipur",
+    "Lalmonirhat",
+    "Madaripur",
+    "Magura",
+    "Manikganj",
+    "Meherpur",
+    "Moulvibazar",
+    "Munshiganj",
+    "Mymensingh",
+    "Naogaon",
+    "Narail",
+    "Narayanganj",
+    "Narsingdi",
+    "Natore",
+    "Netrokona",
+    "Nilphamari",
+    "Noakhali",
+    "Pabna",
+    "Panchagarh",
+    "Patuakhali",
+    "Pirojpur",
+    "Rajbari",
+    "Rajshahi",
+    "Rangamati",
+    "Rangpur",
+    "Satkhira",
+    "Shariatpur",
+    "Sherpur",
+    "Sirajganj",
+    "Sunamganj",
+    "Sylhet",
+    "Tangail",
+    "Thakurgaon"
+  ],
+  "year_range": [
+    1984,
+    2023
+  ],
+  "kmeans": {
+    "n_clusters": 6,
+    "silhouette_score": 0.3935
+  },
+  "yield_regression": [
+    {
+      "model": "Linear Regression",
+      "test_rmse": 0.5847,
+      "test_mae": 0.3855,
+      "test_r2": 0.9136,
+      "temporal_2018_2023_rmse": 0.863,
+      "temporal_2018_2023_r2": 0.8864
+    },
+    {
+      "model": "KNN Regressor",
+      "test_rmse": 0.2534,
+      "test_mae": 0.1345,
+      "test_r2": 0.9838,
+      "temporal_2018_2023_rmse": 0.4085,
+      "temporal_2018_2023_r2": 0.9745
+    },
+    {
+      "model": "Decision Tree",
+      "test_rmse": 0.2896,
+      "test_mae": 0.1509,
+      "test_r2": 0.9788,
+      "temporal_2018_2023_rmse": 0.4293,
+      "temporal_2018_2023_r2": 0.9719
+    },
+    {
+      "model": "Random Forest",
+      "test_rmse": 0.23,
+      "test_mae": 0.121,
+      "test_r2": 0.9866,
+      "temporal_2018_2023_rmse": 0.3835,
+      "temporal_2018_2023_r2": 0.9776
+    },
+    {
+      "model": "SVM (SVR)",
+      "test_rmse": 0.2259,
+      "test_mae": 0.1229,
+      "test_r2": 0.9871,
+      "temporal_2018_2023_rmse": 0.3964,
+      "temporal_2018_2023_r2": 0.976
+    },
+    {
+      "model": "ANN (MLPRegressor)",
+      "test_rmse": 0.2329,
+      "test_mae": 0.1271,
+      "test_r2": 0.9863,
+      "temporal_2018_2023_rmse": 0.423,
+      "temporal_2018_2023_r2": 0.9727
+    },
+    {
+      "model": "XGBoost",
+      "test_rmse": 0.2263,
+      "test_mae": 0.1222,
+      "test_r2": 0.9871,
+      "temporal_2018_2023_rmse": 0.3375,
+      "temporal_2018_2023_r2": 0.9826
+    }
+  ],
+  "yield_winner": "SVM (SVR)",
+  "yield_per_crop_rmse": {
+    "Aman": 0.059,
+    "Aus": 0.067,
+    "Boro": 0.085,
+    "Jute": 0.059,
+    "Potato": 0.419
+  },
+  "crop_classification": [
+    {
+      "model": "Logistic Regression",
+      "accuracy": 0.9984,
+      "macro_f1": 0.9984
+    },
+    {
+      "model": "KNN Classifier",
+      "accuracy": 0.9996,
+      "macro_f1": 0.9996
+    },
+    {
+      "model": "Decision Tree",
+      "accuracy": 0.9879,
+      "macro_f1": 0.9879
+    },
+    {
+      "model": "Random Forest",
+      "accuracy": 0.9992,
+      "macro_f1": 0.9992
+    },
+    {
+      "model": "SVM (SVC)",
+      "accuracy": 1.0,
+      "macro_f1": 1.0
+    },
+    {
+      "model": "Naive Bayes",
+      "accuracy": 0.9547,
+      "macro_f1": 0.9547
+    },
+    {
+      "model": "ANN (MLPClassifier)",
+      "accuracy": 0.9977,
+      "macro_f1": 0.9977
+    }
+  ],
+  "crop_classifier_winner": "SVM (SVC)"
+}

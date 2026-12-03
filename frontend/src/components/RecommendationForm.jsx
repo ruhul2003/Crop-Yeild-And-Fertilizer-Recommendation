@@ -6,7 +6,6 @@ import {
   Sprout,
   UploadCloud,
   Pencil,
-  Layers,
   LandPlot,
   FlaskConical,
   Sparkles,
@@ -19,7 +18,7 @@ import {
   Waves,
   Gauge,
 } from "lucide-react";
-import { CROP_OPTIONS, SAMPLE_PRESETS, SOIL_OPTIONS } from "@/lib/cropEngine";
+import { CROP_OPTIONS, SAMPLE_PRESETS } from "@/lib/cropEngine";
 
 const SEASONS = ["Kharif", "Rabi", "Zaid", "Annual"];
 
@@ -315,8 +314,12 @@ export default function RecommendationForm({
           </div>
         </div>
 
-        {/* 3 & 4. Crop Type & Soil Type */}
-        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
+        {/* 3 & 4. Crop Type & Land Area */}
+        <div
+          className={`grid grid-cols-1 gap-3.5 ${
+            isCropRecMode ? "" : "sm:grid-cols-2"
+          }`}
+        >
           {!isCropRecMode && (
             <div className="space-y-1.5">
               <label
@@ -361,39 +364,10 @@ export default function RecommendationForm({
 
           <div className="space-y-1.5">
             <label
-              htmlFor="soil-type"
-              className="block text-sm font-semibold text-slate-800 dark:text-slate-200"
-            >
-              {isCropRecMode ? "Soil Type" : "4. Soil Type"}
-            </label>
-            <div className="relative">
-              <Layers className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-emerald-500 dark:text-[#a3e635]" />
-              <select
-                id="soil-type"
-                value={value.soilType}
-                onChange={(e) =>
-                  onChange({ ...value, soilType: e.target.value })
-                }
-                className="w-full appearance-none rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-9 pr-7 text-[15px] font-medium text-slate-900 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 dark:border-white/10 dark:bg-[#0d1620]/90 dark:text-white dark:focus:border-[#a3e635]"
-              >
-                {SOIL_OPTIONS.map((soil) => (
-                  <option key={soil} value={soil}>
-                    {soil}
-                  </option>
-                ))}
-              </select>
-              <span className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-slate-400">
-                ▾
-              </span>
-            </div>
-          </div>
-
-          <div className={`space-y-1.5 ${isCropRecMode ? "sm:col-span-2" : ""}`}>
-            <label
               htmlFor="land-area"
               className="block text-sm font-semibold text-slate-800 dark:text-slate-200"
             >
-              {isCropRecMode ? "Land Area (Acre)" : "5. Land Area (Acre)"}
+              {isCropRecMode ? "3. Land Area (Acre)" : "4. Land Area (Acre)"}
             </label>
             <div className="relative">
               <LandPlot className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-emerald-500 dark:text-[#a3e635]" />

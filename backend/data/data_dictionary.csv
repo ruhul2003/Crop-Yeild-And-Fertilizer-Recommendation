@@ -1,0 +1,45 @@
+column,appears_in,original_column,type,unit,description,source,status
+district,all processed files,District,string,,"Name of the district (64 administrative districts of Bangladesh, boundaries as created in 1984)",BBS,
+station_name,all processed files,Station Names,string,,BMD weather station whose observations are assigned to the district,BMD,
+year,all processed files,YEAR,integer,,"Harvest calendar year, 1984-2023. Aus, Aman and jute carry the first year of the BBS agricultural year, Boro and potato the second",BBS / BMD,Confirmed for Aman (1998 flood) and Boro (2017 haor flood); supported for jute (1988 flood) and potato (FAOSTAT timing); consistent for Aus
+climate_source,climate / long / wide,,string,,"Source of the station climate values in the row: kaggle_compilation (1984-2013, public compilation of BMD records) or bmd_not_included (2014-2023). The 2014-2023 values were purchased from the BMD climate data portal by a colleague of the authors and are not redistributed, so those cells are empty; they can be bought from BMD (https://dataportal.bmd.gov.bd/web/). The authors' analyses of the full records show a step between the two periods",derived (package build),
+station_number,climate / long / wide / mapping,Station Number,integer,,BMD station identification number,BMD,
+latitude,climate / long / wide / mapping,LATITUDE,float,decimal degrees N,Latitude of the weather station (not the district centroid),BMD,
+longitude,climate / long / wide / mapping,LONGITUDE,float,decimal degrees E,Longitude of the weather station (not the district centroid),BMD,
+altitude_m,climate / long / wide / mapping,ALT,float,m above mean sea level,Altitude of the weather station,BMD,As given in the BMD source compilation
+x_btm_m,climate / long / wide / mapping,X_COR,float,m,Easting of the station in Bangladesh Transverse Mercator projection (EPSG:3106),BMD,Checked: consistent with BTM (EPSG:3106) given latitude/longitude
+y_btm_m,climate / long / wide / mapping,Y_COR,float,m,Northing of the station in Bangladesh Transverse Mercator projection (EPSG:3106),BMD,Checked: consistent with BTM (EPSG:3106) given latitude/longitude
+max_temp_upper_c,climate / long / wide,Max Temp,float,degrees C,"WARNING: NOT the mean daily maximum temperature. Annual value of the compiled ""Max Temp"" field. It is 2.8 C above the GSOD mean daily maximum and close to the mean of the five hottest days of each month (+0.3 C), so it behaves like an upper-tail statistic of daily maxima. Renamed from max_temp_c to make this visible",BMD,
+min_temp_c,climate / long / wide,Min Temp,float,degrees C,Annual mean of monthly mean daily minimum temperature,BMD,
+rainfall_mm,climate / long / wide,Rainfall,float,mm per month,Annual mean of monthly total rainfall (multiply by 12 for annual total),BMD,
+relative_humidity_pct,climate / long / wide,Relative Humidity,float,%,Annual mean relative humidity,BMD,
+wind_speed,climate / long / wide,Wind Speed,float,as recorded by BMD (unit not stated in the source compilation),Annual mean wind speed. WARNING: unit not stated by the source; comparison with GSOD (knots) is inconclusive,BMD,Unit not stated in the Kaggle compilation of BMD data; values 0.43-3.50 kept as recorded
+cloud_coverage_okta,climate / long / wide,Cloud Coverage,float,okta (0-8),Annual mean cloud cover,BMD,Okta is the WMO standard unit for cloud cover; values 2.76-4.73 within 0-8
+bright_sunshine_hours,climate / long / wide,Bright Sunshine,float,hours per day,Annual mean daily bright sunshine duration,BMD,
+area_acres,crop_* / long,Area,float,acres,Cultivated area of the crop in the district,BBS,Confirmed: national totals / FAOSTAT harvested area (ha) = 2.48-2.49 for every crop (1 ha = 2.471 acres)
+production_t,"crop_aman, crop_aus, crop_boro, crop_potato","Aman, AUS, Boro, Potato",float,metric tonnes,"Crop production in the district. Rice (Aus, Aman, Boro) is clean (milled) rice",BBS,Confirmed: potato national totals / FAOSTAT = 1.056 (metric t); rice / FAOSTAT paddy = 0.675 (clean rice vs paddy)
+production_bales,crop_jute,Jute,float,bales (1 bale = 180 kg),Jute production in the district,BBS,Confirmed: bales x 0.18 t / FAOSTAT jute tonnes = 0.940
+production_short_tons,crop_boro,Boro(tons),float,short tons,Boro production converted from metric tonnes (production_t x 1.10231131); kept as supplied,derived (authors),
+yield_t_per_acre,"crop_aman, crop_aus, crop_potato",Aman/Area; AUS/Area; Potato/Area,float,t/acre,Yield = production_t / area_acres; kept as supplied,derived (authors),
+yield_t_per_acre,crop_boro,(new),float,t/acre,Boro yield in metric tonnes = production_t / area_acres. Only newly computed column in the package; added so the three rice seasons share one yield unit,derived (package build),
+yield_short_tons_per_acre,crop_boro,Boro/Area,float,short tons/acre,Boro yield = production_short_tons / area_acres; kept as supplied,derived (authors),
+yield_bales_per_acre,crop_jute,Jute/Area,float,bales/acre,Jute yield = production_bales / area_acres; kept as supplied,derived (authors),
+crop,crop_climate_long,,string,,"Crop name: Aman, Aus, Boro, Jute, Potato",,
+production,crop_climate_long,,float,see production_unit,Production in the unit given in production_unit (Boro in metric tonnes),BBS,
+production_unit,crop_climate_long,,string,,t (metric tonnes) or bales,,
+yield,crop_climate_long,,float,see yield_unit,Yield in the unit given in yield_unit (Boro in t/acre),derived,
+yield_unit,crop_climate_long,,string,,t/acre or bales/acre,,
+<crop>_<column>,crop_climate_wide,,,,"Crop columns in the wide file carry the crop name as a prefix, e.g. aman_area_acres, boro_production_t, jute_yield_bales_per_acre",,
+n_districts_sharing_station,district_station_mapping,,integer,,Number of districts assigned to the same weather station,derived (package build),
+"season_start, season_end",cru_crop_season_climate,,string,YYYY-MM,First and last month of the crop season for harvest year Y (see metadata/crop_seasons.csv),derived (package build),
+tmax_mean_c,"cru_crop_season_climate, cru_monthly_by_district",,float,degrees C,Mean of monthly mean daily maximum temperature over the season (or month),"CRU TS 4.10 (Harris et al. 2020), area-weighted mean of 0.5 degree cells overlapping the district",
+tmin_mean_c,"cru_crop_season_climate, cru_monthly_by_district",,float,degrees C,Mean of monthly mean daily minimum temperature over the season (or month),"CRU TS 4.10 (Harris et al. 2020), area-weighted mean of 0.5 degree cells overlapping the district",
+rain_total_mm,"cru_crop_season_climate, cru_monthly_by_district",,float,mm,Total precipitation over the season (or month),"CRU TS 4.10 (Harris et al. 2020), area-weighted mean of 0.5 degree cells overlapping the district",
+vapour_pressure_hpa,"cru_crop_season_climate, cru_monthly_by_district",,float,hPa,Mean vapour pressure over the season (or month),"CRU TS 4.10 (Harris et al. 2020), area-weighted mean of 0.5 degree cells overlapping the district",
+cloud_mean_okta,"cru_crop_season_climate, cru_monthly_by_district",,float,okta (0-8),"Mean cloud cover, converted from percent (x 8/100)","CRU TS 4.10 (Harris et al. 2020), area-weighted mean of 0.5 degree cells overlapping the district",
+wet_days,"cru_crop_season_climate, cru_monthly_by_district",,float,days,Number of wet days (>= 0.1 mm) over the season (or month),"CRU TS 4.10 (Harris et al. 2020), area-weighted mean of 0.5 degree cells overlapping the district",
+"cru_stations_tmx, cru_stations_pre","cru_crop_season_climate, cru_monthly_by_district",,float,stations,"Area-weighted mean number of observing stations that informed the CRU TS grid cells (temperature, precipitation). 0 means CRU values relax to the 1961-1990 climatology","CRU TS 4.10 (Harris et al. 2020), area-weighted mean of 0.5 degree cells overlapping the district",Use to judge how much observation stands behind each value
+month,cru_monthly_by_district,,integer,,Calendar month (1-12),,
+station_in_district,district_station_mapping,,,,Whether the assigned station lies inside the district (geoBoundaries ADM2),derived (package build),
+"nearest_station, nearest_station_number",district_station_mapping,,,,Station nearest to the district centre; an alternative to the assigned station. Its climate values appear in the climate file under the districts assigned to it,derived (package build),
+"km_centre_to_assigned, km_centre_to_nearest",district_station_mapping,,,km,Distance from the district centre to the assigned and to the nearest station (km),derived (package build),

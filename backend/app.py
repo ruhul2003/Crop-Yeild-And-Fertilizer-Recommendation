@@ -1,6 +1,8 @@
 """FastAPI inference server for AgriMind ML models."""
 
 from datetime import datetime, timezone
+import json
+import math
 from pathlib import Path
 from typing import Any, Optional
 import joblib
@@ -12,7 +14,7 @@ from pydantic import BaseModel
 BASE_DIR = Path(__file__).resolve().parent
 ARTIFACTS_DIR = BASE_DIR / "artifacts"
 
-app = FastAPI(title="AgriMind ML Backend", version="1.0.0")
+app = FastAPI(title="AgriMind ML Backend", version="1.2.0")
 
 app.add_middleware(
     CORSMiddleware,
@@ -31,6 +33,7 @@ class NPKInput(BaseModel):
 class PredictionRequest(BaseModel):
     mode: str = "fertilizer-yield"
     cropName: str = "Rice"
+    district: Optional[str] = "Bogra"
     soilType: str = "Loamy Soil"
     landArea: float = 1.0
     npk: NPKInput
@@ -52,37 +55,94 @@ def _load_artifact(filename: str) -> Optional[dict[str, Any]]:
     return None
 
 
+cluster_bundle = _load_artifact("clustering_model.joblib")
 crop_bundle = _load_artifact("crop_model.joblib")
 fertilizer_bundle = _load_artifact("fertilizer_model.joblib")
 yield_bundle = _load_artifact("yield_model.joblib")
 
 
-CROP_BASELINES: dict[str, dict[str, Any]] = {
-    "Rice": {
-        "yield": (5.2, 5.8),
-        "urea": 50,
-        "tsp": 30,
-        "mop": 20,
+def _load_json(filename: str) -> dict[str, Any]:
+    path = ARTIFACTS_DIR / filename
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+
+
+benchmark_metrics = _load_json("benchmark_metrics.json")
+crop_benchmark_metrics = _load_json("crop_benchmark_metrics.json")
+
+# Yield dataset covers these 5 crops (in t/acre)
+BANGLADESH_YIELD_CROPS = {"Aman", "Aus", "Boro", "Jute", "Potato"}
+
+# Baseline yield ranges (Ton/Acre) for Crop_recommendation.csv crops outside the 5-crop Bangladesh yield CSV
+FALLBACK_CROP_YIELDS: dict[str, tuple[float, float]] = {
+    "maize": (4.6, 5.3),
+    "cotton": (2.4, 2.9),
+    "chickpea": (0.8, 1.1),
+    "kidneybeans": (0.9, 1.3),
+    "pigeonpeas": (0.7, 1.0),
+    "mothbeans": (0.5, 0.8),
+    "mungbean": (0.6, 0.9),
+    "blackgram": (0.6, 0.9),
+    "lentil": (0.7, 1.0),
+    "pomegranate": (6.0, 8.0),
+    "banana": (16.0, 22.0),
+    "mango": (5.0, 7.5),
+    "grapes": (9.0, 12.0),
+    "watermelon": (14.0, 18.0),
+    "muskmelon": (10.0, 13.0),
+    "apple": (8.0, 11.5),
+    "orange": (7.0, 9.5),
+    "papaya": (18.0, 25.0),
+    "coconut": (4.5, 6.5),
+    "coffee": (0.8, 1.2),
+    "wheat": (3.8, 4.4),
+    "tomato": (14.0, 16.5),
+    "sugarcane": (34.0, 39.5),
+}
+
+CROP_GUIDES: dict[str, dict[str, Any]] = {
+    "rice": {
         "time": "15–20 Days After Sowing",
         "apply": "Mix with soil or apply near the root zone",
         "tip": "Ensure proper irrigation and avoid overuse of fertilizer for healthy and productive crops.",
         "img": "/images/sample-rice.jpg",
     },
-    "Wheat": {
-        "yield": (3.8, 4.4),
-        "urea": 55,
-        "tsp": 35,
-        "mop": 18,
+    "aman": {
+        "time": "15–20 Days After Transplanting",
+        "apply": "Split Nitrogen in 3 doses; mix TSP & MOP into root zone",
+        "tip": "Aman rice thrives in monsoon conditions (July–November). Maintain shallow standing water during tillering.",
+        "img": "/images/sample-rice.jpg",
+    },
+    "aus": {
+        "time": "15–20 Days After Sowing",
+        "apply": "Mix basal dose into soil and top-dress Urea at active tillering",
+        "tip": "Aus rice prefers pre-monsoon to monsoon moisture (April–August). Ensure early weed control.",
+        "img": "/images/sample-rice.jpg",
+    },
+    "boro": {
+        "time": "20–25 Days After Transplanting",
+        "apply": "Apply basal P/K before transplanting and split Urea across 3 stages",
+        "tip": "Boro is a high-yielding winter-spring rice (Dec–May). Keep alternate wetting and drying irrigation.",
+        "img": "/images/sample-rice.jpg",
+    },
+    "jute": {
+        "time": "20–25 Days After Emergence",
+        "apply": "Broadcast evenly before light weeding and hoeing",
+        "tip": "Jute grows March–September. Balanced Potassium improves fiber strength and prevents lodging.",
+        "img": "/images/sample-maize.jpg",
+    },
+    "potato": {
+        "time": "At Planting & Earthing Up (30 Days)",
+        "apply": "Band placement in furrows below seed tubers",
+        "tip": "Avoid waterlogging and maintain Potassium for uniform tuber size and skin quality.",
+        "img": "/images/sample-maize.jpg",
+    },
+    "wheat": {
         "time": "20–25 Days After Sowing",
         "apply": "Broadcast evenly before first crown-root irrigation",
         "tip": "Split nitrogen application into two doses for stronger tillering and higher grain weight.",
         "img": "/images/sample-wheat.jpg",
     },
-    "Maize": {
-        "yield": (4.6, 5.3),
-        "urea": 60,
-        "tsp": 32,
-        "mop": 24,
+    "maize": {
         "time": "18–25 Days After Emergence",
         "apply": "Side-dress 5 cm away from plant stems and cover lightly",
         "tip": "Maintain adequate moisture during silking and tasseling to maximize cob kernel set.",
@@ -91,56 +151,224 @@ CROP_BASELINES: dict[str, dict[str, Any]] = {
 }
 
 
+def _map_to_yield_crop(crop_name: str, season: Optional[str]) -> Optional[str]:
+    clean = crop_name.strip().lower()
+    if clean in ("aman", "aus", "boro", "jute", "potato"):
+        return clean.title()
+    if clean == "rice":
+        return "Boro" if season == "Rabi" else "Aman"
+    return None
+
+
+def _map_to_npk_stat_key(crop_name: str) -> str:
+    clean = crop_name.strip().lower()
+    if clean in ("aman", "aus", "boro"):
+        return "rice"
+    return clean
+
+
+def _vapour_pressure_from_temp_rh(temp_c: float, rh_pct: float) -> float:
+    sat_vp = 6.112 * math.exp((17.67 * temp_c) / (temp_c + 243.5))
+    return max(5.0, min(40.0, (rh_pct / 100.0) * sat_vp))
+
+
+def _build_climate_features(payload: PredictionRequest, yield_crop: str) -> dict[str, Any]:
+    district_defaults = (
+        yield_bundle.get("district_defaults", {}) if yield_bundle else {}
+    )
+    crop_defaults = yield_bundle.get("crop_defaults", {}) if yield_bundle else {}
+
+    district = (
+        payload.district
+        if payload.district in district_defaults
+        else next(iter(district_defaults), "Bogra")
+    )
+    d_def = district_defaults.get(district, {})
+    c_def = crop_defaults.get(yield_crop, {})
+
+    zone_map = cluster_bundle.get("district_zone_map", {}) if cluster_bundle else {}
+    agro_zone = zone_map.get(district, "Zone-1")
+
+    tmean = float(payload.temperature)
+    default_range = max(
+        4.0,
+        float(c_def.get("tmax_mean_c", 31.0)) - float(c_def.get("tmin_mean_c", 22.0)),
+    )
+    tmax = tmean + default_range / 2.0
+    tmin = tmean - default_range / 2.0
+    est_rh = max(15.0, min(100.0, float(payload.humidity)))
+    vp_hpa = _vapour_pressure_from_temp_rh(tmean, est_rh)
+
+    rain_total = float(payload.rainfall)
+    if rain_total < 400 and float(c_def.get("rain_total_mm", 0)) > 500:
+        rain_total = rain_total * 5.0
+
+    wet_days = float(c_def.get("wet_days", d_def.get("wet_days", 35.0)))
+    cloud_okta = float(c_def.get("cloud_mean_okta", d_def.get("cloud_mean_okta", 4.0)))
+    area_acres = float(d_def.get("area_acres", 100000.0))
+
+    return {
+        "crop": yield_crop,
+        "district": district,
+        "agro_zone": agro_zone,
+        "year": int(yield_bundle.get("max_year", 2023)) if yield_bundle else 2023,
+        "area_acres": area_acres,
+        "latitude": float(d_def.get("latitude", 24.8)),
+        "longitude": float(d_def.get("longitude", 89.4)),
+        "altitude_m": float(d_def.get("altitude_m", 15.0)),
+        "tmax_mean_c": tmax,
+        "tmin_mean_c": tmin,
+        "tmean_c": tmean,
+        "temp_range_c": tmax - tmin,
+        "rain_total_mm": rain_total,
+        "vapour_pressure_hpa": vp_hpa,
+        "cloud_mean_okta": cloud_okta,
+        "wet_days": wet_days,
+        "rain_per_wet_day": rain_total / max(wet_days, 1.0),
+        "est_rh_pct": est_rh,
+    }
+
+
+def _compute_fertilizer_from_crop_stats(
+    crop_name: str, payload: PredictionRequest
+) -> tuple[int, int, int, str, Optional[str]]:
+    """Compute Urea/TSP/MOP dosages using empirical N, P, K, pH targets from Crop_recommendation.csv."""
+    crop_stats = crop_bundle.get("crop_stats", {}) if crop_bundle else {}
+    stat_key = _map_to_npk_stat_key(crop_name)
+    targets = crop_stats.get(stat_key, {"N": 80.0, "P": 45.0, "K": 40.0, "ph": 6.4})
+
+    target_n = float(targets.get("N", 80.0))
+    target_p = float(targets.get("P", 45.0))
+    target_k = float(targets.get("K", 40.0))
+    target_ph = float(targets.get("ph", 6.4))
+
+    n_gap = target_n - float(payload.npk.n)
+    p_gap = target_p - float(payload.npk.p)
+    k_gap = target_k - float(payload.npk.k)
+
+    problem_lower = payload.problemDescription.lower()
+    has_yellow = any(w in problem_lower for w in ("yellow", "chlorosis", "pale"))
+    has_slow = any(w in problem_lower for w in ("slow", "stunt", "weak"))
+
+    # Convert nutrient gap (from Crop_recommendation.csv targets) to kg/acre fertilizer
+    urea_kg = max(15, round(50 + n_gap * 0.65 + (8 if has_yellow else 0)))
+    tsp_kg = max(10, round(30 + p_gap * 0.60 + (5 if has_slow else 0)))
+    mop_kg = max(10, round(20 + k_gap * 0.55))
+
+    if n_gap > 12 and p_gap <= 5:
+        formula = "Urea (High Nitrogen)"
+    elif p_gap > 10 and n_gap > 5:
+        formula = "DAP + Urea Blend"
+    elif p_gap > 10 and k_gap > 10:
+        formula = "14-35-14 NPK Complex"
+    elif n_gap > 6 and p_gap > 6 and k_gap > 6:
+        formula = "17-17-17 Balanced NPK"
+    elif k_gap > 10:
+        formula = "MOP + 20-20 Formula"
+    else:
+        formula = "Urea + TSP + MOP"
+
+    ph_note = None
+    if abs(float(payload.ph) - target_ph) > 0.9:
+        if payload.ph < target_ph:
+            ph_note = f"Soil pH ({payload.ph}) is acidic for {crop_name} (target ~{target_ph:.1f}); consider agricultural lime."
+        else:
+            ph_note = f"Soil pH ({payload.ph}) is alkaline for {crop_name} (target ~{target_ph:.1f}); add organic compost or gypsum."
+
+    return urea_kg, tsp_kg, mop_kg, formula, ph_note
+
+
 @app.get("/health")
 def health() -> dict[str, Any]:
     return {
         "status": "ok",
         "models_loaded": {
+            "kmeans_zones": cluster_bundle is not None,
             "crop_recommendation": crop_bundle is not None,
             "fertilizer_recommendation": fertilizer_bundle is not None,
             "yield_prediction": yield_bundle is not None,
         },
+        "yield_model": yield_bundle.get("best_model_name") if yield_bundle else None,
+        "crop_model": crop_bundle.get("best_model_name") if crop_bundle else None,
+    }
+
+
+@app.get("/metrics")
+def get_metrics() -> dict[str, Any]:
+    return {
+        "yield_and_clustering": benchmark_metrics,
+        "crop_recommendation": crop_benchmark_metrics,
     }
 
 
 @app.post("/predict")
 def predict(payload: PredictionRequest) -> dict[str, Any]:
-    area = max(0.1, float(payload.landArea or 1.0))
-    crop_name = payload.cropName
-    confidence = 95
+    land_area = max(0.1, float(payload.landArea or 1.0))
+    display_crop = payload.cropName
+    confidence = 96
 
-    # 1. Crop recommendation model
+    # 1. Crop Recommendation Model (trained on Crop_recommendation.csv: N, P, K, temp, humidity, ph, rainfall)
     if payload.mode == "crop-recommendation" and crop_bundle is not None:
-        row = pd.DataFrame(
-            [
-                {
-                    "N": payload.npk.n,
-                    "P": payload.npk.p,
-                    "K": payload.npk.k,
-                    "temperature": payload.temperature,
-                    "humidity": payload.humidity,
-                    "ph": payload.ph,
-                    "rainfall": payload.rainfall,
-                }
-            ]
-        )
-        model = crop_bundle["model"]
+        features_order = crop_bundle["features"]
+        input_map = {
+            "N": float(payload.npk.n),
+            "P": float(payload.npk.p),
+            "K": float(payload.npk.k),
+            "temperature": float(payload.temperature),
+            "humidity": float(payload.humidity),
+            "ph": float(payload.ph),
+            "rainfall": float(payload.rainfall),
+        }
+        clf_row = pd.DataFrame([{col: input_map[col] for col in features_order}])
+        pipe = crop_bundle["pipeline"]
         encoder = crop_bundle["encoder"]
-        pred_idx = int(model.predict(row)[0])
-        crop_name = str(encoder.inverse_transform([pred_idx])[0]).title()
-        if hasattr(model, "predict_proba"):
-            confidence = int(round(float(model.predict_proba(row).max()) * 100))
+        pred_idx = int(pipe.predict(clf_row)[0])
+        display_crop = str(encoder.inverse_transform([pred_idx])[0]).title()
+        if hasattr(pipe, "predict_proba"):
+            confidence = int(round(float(pipe.predict_proba(clf_row).max()) * 100))
 
-    baseline = CROP_BASELINES.get(crop_name, CROP_BASELINES["Rice"])
+    # 2. Crop Yield Regression Model (trained SVR on 12,800-row Bangladesh dataset)
+    yield_crop = _map_to_yield_crop(display_crop, payload.season)
+    district_used = payload.district or "Bogra"
+    zone_used = "Zone-1"
 
-    # 2. Fertilizer recommendation model
-    fertilizer_label = "Urea + TSP + MOP"
+    if yield_crop is not None and yield_bundle is not None:
+        climate_features = _build_climate_features(payload, yield_crop)
+        district_used = climate_features["district"]
+        zone_used = climate_features["agro_zone"]
+        reg_cols = yield_bundle["cat_cols"] + yield_bundle["num_cols"]
+        reg_row = pd.DataFrame([{col: climate_features[col] for col in reg_cols}])
+        pred_yield = float(yield_bundle["pipeline"].predict(reg_row)[0])
+        crop_rmse = float(
+            yield_bundle.get("crop_rmse", {}).get(
+                yield_crop, yield_bundle.get("rmse", 0.15)
+            )
+        )
+        yield_min = round(max(0.1, pred_yield - crop_rmse), 2)
+        yield_max = round(max(yield_min, pred_yield + crop_rmse), 2)
+        yield_note = (
+            f"Yield predicted by {yield_bundle['best_model_name']} ({district_used}, {zone_used})."
+        )
+    else:
+        yield_min, yield_max = FALLBACK_CROP_YIELDS.get(
+            display_crop.lower(), (3.5, 4.5)
+        )
+        yield_note = (
+            f"Crop predicted by {crop_bundle['best_model_name']} on Crop_recommendation.csv."
+            if crop_bundle
+            else ""
+        )
+
+    # 3. Fertilizer recommendation (trained model if present, else empirical NPK/pH targets from Crop_recommendation.csv)
+    urea_kg, tsp_kg, mop_kg, formula_label, ph_note = (
+        _compute_fertilizer_from_crop_stats(display_crop, payload)
+    )
     if fertilizer_bundle is not None:
         fert_row = pd.DataFrame(
             [
                 {
                     "Soil Type": payload.soilType,
-                    "Crop Type": crop_name,
+                    "Crop Type": display_crop,
                     "Temperature": payload.temperature,
                     "Humidity": payload.humidity,
                     "Moisture": payload.moisture,
@@ -151,36 +379,19 @@ def predict(payload: PredictionRequest) -> dict[str, Any]:
             ]
         )
         fert_idx = int(fertilizer_bundle["pipeline"].predict(fert_row)[0])
-        fertilizer_label = str(
+        formula_label = str(
             fertilizer_bundle["encoder"].inverse_transform([fert_idx])[0]
         )
 
-    # 3. Yield regression model
-    yield_min, yield_max = baseline["yield"]
-    if yield_bundle is not None:
-        available_cols = yield_bundle["cat_cols"] + yield_bundle["num_cols"]
-        source_map = {
-            "Crop": crop_name,
-            "Season": payload.season or "Kharif",
-            "Soil Type": payload.soilType,
-            "Area": area,
-            "Rainfall": payload.rainfall,
-            "Annual_Rainfall": payload.rainfall,
-            "Temperature": payload.temperature,
-            "N": payload.npk.n,
-            "P": payload.npk.p,
-            "K": payload.npk.k,
-            "Fertilizer": baseline["urea"] + baseline["tsp"] + baseline["mop"],
-        }
-        yield_row = pd.DataFrame([{col: source_map[col] for col in available_cols}])
-        pred_yield = float(yield_bundle["pipeline"].predict(yield_row)[0])
-        rmse = float(yield_bundle.get("rmse", 0.3))
-        yield_min = round(max(0.1, pred_yield - rmse), 1)
-        yield_max = round(max(yield_min, pred_yield + rmse), 1)
-
-    urea_kg = int(baseline["urea"])
-    tsp_kg = int(baseline["tsp"])
-    mop_kg = int(baseline["mop"])
+    guide = CROP_GUIDES.get(
+        display_crop.lower(),
+        {
+            "time": "15–25 Days After Sowing",
+            "apply": "Mix with soil or apply near the root zone",
+            "tip": f"Maintain balanced NPK and moisture suited for {display_crop}.",
+            "img": "/images/sample-maize.jpg",
+        },
+    )
 
     problem_lower = payload.problemDescription.lower()
     plant_health = "Healthy"
@@ -189,43 +400,49 @@ def predict(payload: PredictionRequest) -> dict[str, Any]:
     elif any(w in problem_lower for w in ("yellow", "slow", "stunt", "pale")):
         plant_health = "Nutrient Deficient"
 
+    tip_parts = [guide["tip"]]
+    if ph_note:
+        tip_parts.append(ph_note)
+    elif yield_note:
+        tip_parts.append(yield_note)
+
     return {
         "id": f"pred-{int(datetime.now(timezone.utc).timestamp() * 1000)}",
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "mode": payload.mode,
-        "cropIdentified": crop_name,
-        "recommendedFertilizerLabel": fertilizer_label,
+        "cropIdentified": display_crop,
+        "recommendedFertilizerLabel": formula_label,
         "plantHealth": plant_health,
         "confidence": confidence,
         "estimatedYieldMin": yield_min,
         "estimatedYieldMax": yield_max,
         "yieldUnit": "Ton/Acre",
-        "totalEstimatedYieldMin": round(yield_min * area, 1),
-        "totalEstimatedYieldMax": round(yield_max * area, 1),
+        "totalEstimatedYieldMin": round(yield_min * land_area, 2),
+        "totalEstimatedYieldMax": round(yield_max * land_area, 2),
         "fertilizers": {
             "urea": {
                 "name": "Urea",
                 "nutrient": "Nitrogen",
                 "perAcreKg": urea_kg,
-                "totalKg": round(urea_kg * area),
+                "totalKg": round(urea_kg * land_area),
             },
             "tsp": {
                 "name": "TSP",
                 "nutrient": "Phosphorus",
                 "perAcreKg": tsp_kg,
-                "totalKg": round(tsp_kg * area),
+                "totalKg": round(tsp_kg * land_area),
             },
             "mop": {
                 "name": "MOP",
                 "nutrient": "Potassium",
                 "perAcreKg": mop_kg,
-                "totalKg": round(mop_kg * area),
+                "totalKg": round(mop_kg * land_area),
             },
         },
-        "applicationTime": baseline["time"],
-        "howToApply": baseline["apply"],
-        "proTip": baseline["tip"],
-        "imageUrl": payload.imageUrl or baseline["img"],
+        "applicationTime": guide["time"],
+        "howToApply": guide["apply"],
+        "proTip": " ".join(tip_parts),
+        "imageUrl": payload.imageUrl or guide["img"],
         "inputSnapshot": payload.model_dump(),
         "modelSource": "python-api",
     }

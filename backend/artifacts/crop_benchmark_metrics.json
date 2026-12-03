@@ -1,0 +1,73 @@
+{
+  "dataset": "Crop_recommendation.csv",
+  "rows": 2200,
+  "crops": [
+    "apple",
+    "banana",
+    "blackgram",
+    "chickpea",
+    "coconut",
+    "coffee",
+    "cotton",
+    "grapes",
+    "jute",
+    "kidneybeans",
+    "lentil",
+    "maize",
+    "mango",
+    "mothbeans",
+    "mungbean",
+    "muskmelon",
+    "orange",
+    "papaya",
+    "pigeonpeas",
+    "pomegranate",
+    "rice",
+    "watermelon"
+  ],
+  "winner": "Random Forest",
+  "benchmarks": [
+    {
+      "model": "Logistic Regression",
+      "cv_accuracy": 0.9682,
+      "test_accuracy": 0.9727,
+      "macro_f1": 0.9725
+    },
+    {
+      "model": "KNN Classifier",
+      "cv_accuracy": 0.9682,
+      "test_accuracy": 0.9818,
+      "macro_f1": 0.9816
+    },
+    {
+      "model": "Decision Tree",
+      "cv_accuracy": 0.9852,
+      "test_accuracy": 0.9795,
+      "macro_f1": 0.9794
+    },
+    {
+      "model": "Random Forest",
+      "cv_accuracy": 0.9943,
+      "test_accuracy": 0.9955,
+      "macro_f1": 0.9955
+    },
+    {
+      "model": "SVM (SVC)",
+      "cv_accuracy": 0.9824,
+      "test_accuracy": 0.9886,
+      "macro_f1": 0.9887
+    },
+    {
+      "model": "Naive Bayes",
+      "cv_accuracy": 0.9949,
+      "test_accuracy": 0.9955,
+      "macro_f1": 0.9954
+    },
+    {
+      "model": "ANN (MLPClassifier)",
+      "cv_accuracy": 0.9608,
+      "test_accuracy": 0.9636,
+      "macro_f1": 0.9636
+    }
+  ]
+}
