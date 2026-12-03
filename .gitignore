@@ -19,8 +19,6 @@ venv/
 **/__pycache__/
 *.py[cod]
 *$py.class
-backend/artifacts/*.joblib
-backend/artifacts/*.pkl
 backend/artifacts/*.pt
 backend/artifacts/*.h5
 

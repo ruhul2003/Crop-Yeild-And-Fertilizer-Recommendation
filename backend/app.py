@@ -278,6 +278,15 @@ def _compute_fertilizer_from_crop_stats(
     return urea_kg, tsp_kg, mop_kg, formula, ph_note
 
 
+@app.get("/")
+def root() -> dict[str, Any]:
+    return {
+        "service": "AgriMind ML Backend",
+        "status": "ok",
+        "endpoints": {"health": "/health", "metrics": "/metrics", "predict": "/predict"},
+    }
+
+
 @app.get("/health")
 def health() -> dict[str, Any]:
     return {
