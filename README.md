@@ -1,36 +1,50 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# AgriMind — Crop Yield Prediction & Fertilizer Recommendation
 
-## Getting Started
+Monorepo with a **Next.js + Tailwind CSS** frontend and a **Python / FastAPI** ML training & inference backend.
 
-First, run the development server:
+## Project Structure
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+```text
+├── frontend/     # Next.js (JSX) + Tailwind CSS UI
+└── backend/      # Python ML training scripts & FastAPI inference server
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## 1. Run the Frontend
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+cd frontend
+npm install
+npm run dev
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Open `http://localhost:3000`. By default, `frontend/src/app/api/predict/route.js` uses the built-in baseline engine until the Python backend is connected.
 
-## Learn More
+## 2. Train & Run the Python Backend
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+cd backend
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Place your CSV datasets in `backend/data/`:
+- `crop_recommendation.csv` → `python train_crop.py`
+- `fertilizer_prediction.csv` → `python train_fertilizer.py`
+- `crop_yield.csv` → `python train_yield.py`
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Start the FastAPI server:
 
-## Deploy on Vercel
+```bash
+uvicorn app:app --reload --port 8000
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## 3. Connect Frontend to Backend
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Copy `frontend/.env.example` to `frontend/.env.local`:
+
+```env
+PYTHON_MODEL_API_URL=http://127.0.0.1:8000/predict
+```
+
+Restart `npm run dev` inside `frontend/`.
