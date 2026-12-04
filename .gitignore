@@ -19,6 +19,7 @@ venv/
 **/__pycache__/
 *.py[cod]
 *$py.class
+backend/data/plantvillage/
 backend/artifacts/*.pt
 backend/artifacts/*.h5
 
