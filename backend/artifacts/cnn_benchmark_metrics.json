@@ -1,0 +1,10 @@
+{
+  "dataset": "plantvillage/color",
+  "architecture": "MobileNetV3-Small (ImageNet Transfer Learning)",
+  "num_classes": 38,
+  "train_images": 43447,
+  "val_images": 10858,
+  "val_accuracy": 0.9878,
+  "val_macro_f1": 0.9832,
+  "onnx_model_file": "plantvillage_cnn.onnx"
+}

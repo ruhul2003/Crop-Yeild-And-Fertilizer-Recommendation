@@ -1,12 +1,18 @@
-"""FastAPI inference server for AgriMind ML models."""
+"""FastAPI inference server for AgriMind ML and PlantVillage CNN models."""
 
+import base64
 from datetime import datetime, timezone
+from io import BytesIO
 import json
 import math
 from pathlib import Path
 from typing import Any, Optional
+
 import joblib
+import numpy as np
+import onnxruntime as ort
 import pandas as pd
+from PIL import Image
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
@@ -14,7 +20,7 @@ from pydantic import BaseModel
 BASE_DIR = Path(__file__).resolve().parent
 ARTIFACTS_DIR = BASE_DIR / "artifacts"
 
-app = FastAPI(title="AgriMind ML Backend", version="1.2.0")
+app = FastAPI(title="AgriMind ML Backend", version="1.3.0")
 
 app.add_middleware(
     CORSMiddleware,
@@ -50,9 +56,12 @@ class PredictionRequest(BaseModel):
 
 def _load_artifact(filename: str) -> Optional[dict[str, Any]]:
     path = ARTIFACTS_DIR / filename
-    if path.exists():
-        return joblib.load(path)
-    return None
+    return joblib.load(path) if path.exists() else None
+
+
+def _load_json(filename: str) -> Any:
+    path = ARTIFACTS_DIR / filename
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
 
 
 cluster_bundle = _load_artifact("clustering_model.joblib")
@@ -60,21 +69,28 @@ crop_bundle = _load_artifact("crop_model.joblib")
 fertilizer_bundle = _load_artifact("fertilizer_model.joblib")
 yield_bundle = _load_artifact("yield_model.joblib")
 
+benchmark_metrics = _load_json("benchmark_metrics.json") or {}
+crop_benchmark_metrics = _load_json("crop_benchmark_metrics.json") or {}
+cnn_benchmark_metrics = _load_json("cnn_benchmark_metrics.json") or {}
 
-def _load_json(filename: str) -> dict[str, Any]:
-    path = ARTIFACTS_DIR / filename
-    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+# PlantVillage ONNX CNN (lightweight runtime without PyTorch dependency)
+ONNX_CNN_PATH = ARTIFACTS_DIR / "plantvillage_cnn.onnx"
+CNN_CLASSES_PATH = ARTIFACTS_DIR / "plantvillage_classes.json"
 
+cnn_classes: list[str] = _load_json("plantvillage_classes.json") or []
+cnn_session: Optional[ort.InferenceSession] = (
+    ort.InferenceSession(str(ONNX_CNN_PATH), providers=["CPUExecutionProvider"])
+    if ONNX_CNN_PATH.exists() and cnn_classes
+    else None
+)
 
-benchmark_metrics = _load_json("benchmark_metrics.json")
-crop_benchmark_metrics = _load_json("crop_benchmark_metrics.json")
+IMAGENET_MEAN = np.array([0.485, 0.456, 0.406], dtype=np.float32).reshape(1, 3, 1, 1)
+IMAGENET_STD = np.array([0.229, 0.224, 0.225], dtype=np.float32).reshape(1, 3, 1, 1)
 
-# Yield dataset covers these 5 crops (in t/acre)
-BANGLADESH_YIELD_CROPS = {"Aman", "Aus", "Boro", "Jute", "Potato"}
-
-# Baseline yield ranges (Ton/Acre) for Crop_recommendation.csv crops outside the 5-crop Bangladesh yield CSV
+# Baseline yield ranges (Ton/Acre) for crops outside the 5-crop Bangladesh yield CSV
 FALLBACK_CROP_YIELDS: dict[str, tuple[float, float]] = {
     "maize": (4.6, 5.3),
+    "corn (maize)": (4.6, 5.3),
     "cotton": (2.4, 2.9),
     "chickpea": (0.8, 1.1),
     "kidneybeans": (0.9, 1.3),
@@ -87,6 +103,7 @@ FALLBACK_CROP_YIELDS: dict[str, tuple[float, float]] = {
     "banana": (16.0, 22.0),
     "mango": (5.0, 7.5),
     "grapes": (9.0, 12.0),
+    "grape": (9.0, 12.0),
     "watermelon": (14.0, 18.0),
     "muskmelon": (10.0, 13.0),
     "apple": (8.0, 11.5),
@@ -97,6 +114,14 @@ FALLBACK_CROP_YIELDS: dict[str, tuple[float, float]] = {
     "wheat": (3.8, 4.4),
     "tomato": (14.0, 16.5),
     "sugarcane": (34.0, 39.5),
+    "pepper, bell": (8.0, 11.0),
+    "strawberry": (7.0, 10.0),
+    "peach": (6.0, 9.0),
+    "cherry": (4.0, 6.5),
+    "blueberry": (3.5, 5.5),
+    "raspberry": (3.0, 5.0),
+    "soybean": (1.2, 1.8),
+    "squash": (9.0, 13.0),
 }
 
 CROP_GUIDES: dict[str, dict[str, Any]] = {
@@ -148,7 +173,74 @@ CROP_GUIDES: dict[str, dict[str, Any]] = {
         "tip": "Maintain adequate moisture during silking and tasseling to maximize cob kernel set.",
         "img": "/images/sample-maize.jpg",
     },
+    "tomato": {
+        "time": "14 Days After Transplanting",
+        "apply": "Apply as ring placement around root drip line",
+        "tip": "Supplement with calcium foliar spray during early fruiting to prevent blossom-end rot.",
+        "img": "/images/sample-maize.jpg",
+    },
 }
+
+
+def _preprocess_image_for_cnn(image_bytes: bytes) -> np.ndarray:
+    with Image.open(BytesIO(image_bytes)) as img:
+        rgb = img.convert("RGB")
+        # Resize shorter side to 256 while preserving aspect ratio, then center-crop 224x224
+        w, h = rgb.size
+        scale = 256.0 / min(w, h)
+        new_w, new_h = max(224, int(round(w * scale))), max(224, int(round(h * scale)))
+        resized = rgb.resize((new_w, new_h), Image.Resampling.BILINEAR)
+        left = (new_w - 224) // 2
+        top = (new_h - 224) // 2
+        cropped = resized.crop((left, top, left + 224, top + 224))
+        arr = np.asarray(cropped, dtype=np.float32) / 255.0
+        chw = np.transpose(arr, (2, 0, 1))[None, ...]
+        return (chw - IMAGENET_MEAN) / IMAGENET_STD
+
+
+def _format_plantvillage_label(raw_label: str) -> tuple[str, str, bool]:
+    parts = raw_label.split("___", 1)
+    raw_crop = parts[0]
+    raw_cond = parts[1] if len(parts) > 1 else "healthy"
+
+    crop_clean = (
+        raw_crop.replace("_(including_sour)", "")
+        .replace(",_bell", ", bell")
+        .replace("_", " ")
+        .strip()
+    )
+    if crop_clean.lower() == "corn (maize)":
+        crop_clean = "Maize"
+
+    cond_clean = raw_cond.replace("_", " ").strip()
+    is_healthy = cond_clean.lower() == "healthy"
+    cond_display = "Healthy" if is_healthy else cond_clean.title()
+    return crop_clean, cond_display, is_healthy
+
+
+def _predict_leaf_image(image_url: str) -> Optional[dict[str, Any]]:
+    if cnn_session is None or not image_url.startswith("data:image/"):
+        return None
+    try:
+        _, b64_data = image_url.split(",", 1)
+        image_bytes = base64.b64decode(b64_data)
+        tensor = _preprocess_image_for_cnn(image_bytes)
+        logits = cnn_session.run(["logits"], {"input": tensor})[0][0]
+        exp_logits = np.exp(logits - np.max(logits))
+        probs = exp_logits / np.sum(exp_logits)
+        top_idx = int(np.argmax(probs))
+        confidence = int(round(float(probs[top_idx]) * 100))
+        raw_label = cnn_classes[top_idx]
+        crop_clean, cond_display, is_healthy = _format_plantvillage_label(raw_label)
+        return {
+            "raw_label": raw_label,
+            "crop": crop_clean,
+            "condition": cond_display,
+            "is_healthy": is_healthy,
+            "confidence": confidence,
+        }
+    except Exception:
+        return None
 
 
 def _map_to_yield_crop(crop_name: str, season: Optional[str]) -> Optional[str]:
@@ -250,7 +342,6 @@ def _compute_fertilizer_from_crop_stats(
     has_yellow = any(w in problem_lower for w in ("yellow", "chlorosis", "pale"))
     has_slow = any(w in problem_lower for w in ("slow", "stunt", "weak"))
 
-    # Convert nutrient gap (from Crop_recommendation.csv targets) to kg/acre fertilizer
     urea_kg = max(15, round(50 + n_gap * 0.65 + (8 if has_yellow else 0)))
     tsp_kg = max(10, round(30 + p_gap * 0.60 + (5 if has_slow else 0)))
     mop_kg = max(10, round(20 + k_gap * 0.55))
@@ -296,9 +387,11 @@ def health() -> dict[str, Any]:
             "crop_recommendation": crop_bundle is not None,
             "fertilizer_recommendation": fertilizer_bundle is not None,
             "yield_prediction": yield_bundle is not None,
+            "plantvillage_cnn": cnn_session is not None,
         },
         "yield_model": yield_bundle.get("best_model_name") if yield_bundle else None,
         "crop_model": crop_bundle.get("best_model_name") if crop_bundle else None,
+        "cnn_model": "MobileNetV3-Small (ONNX)" if cnn_session is not None else None,
     }
 
 
@@ -307,6 +400,7 @@ def get_metrics() -> dict[str, Any]:
     return {
         "yield_and_clustering": benchmark_metrics,
         "crop_recommendation": crop_benchmark_metrics,
+        "plantvillage_cnn": cnn_benchmark_metrics,
     }
 
 
@@ -316,7 +410,10 @@ def predict(payload: PredictionRequest) -> dict[str, Any]:
     display_crop = payload.cropName
     confidence = 96
 
-    # 1. Crop Recommendation Model (trained on Crop_recommendation.csv: N, P, K, temp, humidity, ph, rainfall)
+    # 0. PlantVillage ONNX CNN leaf analysis when user uploads a custom photo
+    cnn_result = _predict_leaf_image(payload.imageUrl)
+
+    # 1. Crop Recommendation Model (trained on Crop_recommendation.csv)
     if payload.mode == "crop-recommendation" and crop_bundle is not None:
         features_order = crop_bundle["features"]
         input_map = {
@@ -335,6 +432,9 @@ def predict(payload: PredictionRequest) -> dict[str, Any]:
         display_crop = str(encoder.inverse_transform([pred_idx])[0]).title()
         if hasattr(pipe, "predict_proba"):
             confidence = int(round(float(pipe.predict_proba(clf_row).max()) * 100))
+    elif cnn_result is not None:
+        display_crop = cnn_result["crop"]
+        confidence = cnn_result["confidence"]
 
     # 2. Crop Yield Regression Model (trained SVR on 12,800-row Bangladesh dataset)
     yield_crop = _map_to_yield_crop(display_crop, payload.season)
@@ -363,12 +463,12 @@ def predict(payload: PredictionRequest) -> dict[str, Any]:
             display_crop.lower(), (3.5, 4.5)
         )
         yield_note = (
-            f"Crop predicted by {crop_bundle['best_model_name']} on Crop_recommendation.csv."
-            if crop_bundle
+            f"Crop predicted by {crop_bundle['best_model_name']}."
+            if payload.mode == "crop-recommendation" and crop_bundle
             else ""
         )
 
-    # 3. Fertilizer recommendation (trained model if present, else empirical NPK/pH targets from Crop_recommendation.csv)
+    # 3. Fertilizer recommendation
     urea_kg, tsp_kg, mop_kg, formula_label, ph_note = (
         _compute_fertilizer_from_crop_stats(display_crop, payload)
     )
@@ -402,14 +502,33 @@ def predict(payload: PredictionRequest) -> dict[str, Any]:
         },
     )
 
+    # Plant health priority: uploaded image CNN -> text description -> Healthy
     problem_lower = payload.problemDescription.lower()
     plant_health = "Healthy"
-    if any(w in problem_lower for w in ("spot", "rust", "rot", "blight")):
+    cnn_note = None
+    if cnn_result is not None:
+        plant_health = (
+            "Healthy"
+            if cnn_result["is_healthy"]
+            else cnn_result["condition"]
+        )
+        cnn_note = (
+            f"Leaf Image CNN ({cnn_result['confidence']}%): "
+            f"{cnn_result['crop']} — {cnn_result['condition']}."
+        )
+        # Apply a slight yield stress factor if CNN detects leaf disease
+        if not cnn_result["is_healthy"]:
+            yield_min = round(max(0.1, yield_min * 0.90), 2)
+            yield_max = round(max(yield_min, yield_max * 0.92), 2)
+    elif any(w in problem_lower for w in ("spot", "rust", "rot", "blight")):
         plant_health = "Moderate Stress"
     elif any(w in problem_lower for w in ("yellow", "slow", "stunt", "pale")):
         plant_health = "Nutrient Deficient"
 
-    tip_parts = [guide["tip"]]
+    tip_parts = []
+    if cnn_note:
+        tip_parts.append(cnn_note)
+    tip_parts.append(guide["tip"])
     if ph_note:
         tip_parts.append(ph_note)
     elif yield_note:
