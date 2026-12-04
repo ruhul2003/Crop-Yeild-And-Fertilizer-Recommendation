@@ -252,7 +252,7 @@ export default function AgriMindApp() {
               onSubmit={handleAnalyze}
               isAnalyzing={isAnalyzing}
               title="Fertilizer & Yield Recommendation"
-              subtitle="Estimate yield and Urea / TSP / MOP dosage from crop type, soil type, moisture, NPK, and climate"
+              subtitle="Predict PlantVillage leaf disease, yield, and Urea / TSP / MOP dosage from crop type, district, NPK, and climate"
             />
           )}
 
@@ -271,7 +271,8 @@ export default function AgriMindApp() {
 
           {activeSection === "insights" && (
             <CropInsightsView
-              currentCrop={formInput.cropName}
+              key={currentResult?.cropIdentified || formInput.cropName}
+              currentCrop={currentResult?.cropIdentified || formInput.cropName}
               currentNpk={formInput.npk}
             />
           )}

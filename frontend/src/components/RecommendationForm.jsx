@@ -15,10 +15,14 @@ import {
   Thermometer,
   Droplets,
   CloudRain,
-  Waves,
+  MapPin,
   Gauge,
 } from "lucide-react";
-import { CROP_OPTIONS, SAMPLE_PRESETS } from "@/lib/cropEngine";
+import {
+  CROP_OPTIONS,
+  DISTRICT_OPTIONS,
+  PLANTVILLAGE_SAMPLE_PRESETS,
+} from "@/lib/cropEngine";
 
 const SEASONS = ["Kharif", "Rabi", "Zaid", "Annual"];
 
@@ -35,7 +39,7 @@ export default function RecommendationForm({
   const [activeSampleIndex, setActiveSampleIndex] = useState(0);
   const [uploadError, setUploadError] = useState(null);
 
-  const currentSample = SAMPLE_PRESETS[activeSampleIndex];
+  const currentSample = PLANTVILLAGE_SAMPLE_PRESETS[activeSampleIndex];
   const isCropRecMode = value.mode === "crop-recommendation";
 
   const handleFile = (file) => {
@@ -70,10 +74,16 @@ export default function RecommendationForm({
     onChange({
       ...value,
       cropName: currentSample.cropName,
-      soilType: currentSample.soilType,
+      district: currentSample.district,
       npk: { ...currentSample.defaultNpk },
+      temperature: currentSample.temperature,
+      humidity: currentSample.humidity,
+      ph: currentSample.ph,
+      rainfall: currentSample.rainfall,
       imageUrl: currentSample.imageUrl,
-      imageName: `${currentSample.cropName.toLowerCase()}-sample.jpg`,
+      imageName: `${currentSample.cropName
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")}-sample.jpg`,
     });
   };
 
@@ -241,12 +251,15 @@ export default function RecommendationForm({
 
             {/* Sample Image Card */}
             <div className="flex flex-col items-center rounded-xl border border-slate-200 bg-slate-50/90 p-2 dark:border-white/10 dark:bg-[#0d1620]/85">
-              <div className="mb-1 flex w-full items-center justify-between px-0.5">
-                <span className="text-xs font-medium text-slate-600 dark:text-slate-300">
-                  Try Sample Image
+              <div className="mb-1 flex w-full items-center justify-between gap-1 px-0.5">
+                <span
+                  className="truncate text-[11px] font-semibold text-slate-700 dark:text-slate-200"
+                  title={currentSample.label}
+                >
+                  {currentSample.cropName} Sample
                 </span>
-                <div className="flex items-center gap-1">
-                  {SAMPLE_PRESETS.map((preset, idx) => (
+                <div className="flex shrink-0 items-center gap-1">
+                  {PLANTVILLAGE_SAMPLE_PRESETS.map((preset, idx) => (
                     <button
                       key={preset.id}
                       type="button"
@@ -314,10 +327,10 @@ export default function RecommendationForm({
           </div>
         </div>
 
-        {/* 3 & 4. Crop Type & Land Area */}
+        {/* 3, 4 & 5. Crop Type, District & Land Area */}
         <div
-          className={`grid grid-cols-1 gap-3.5 ${
-            isCropRecMode ? "" : "sm:grid-cols-2"
+          className={`grid grid-cols-1 gap-3 ${
+            isCropRecMode ? "sm:grid-cols-2" : "sm:grid-cols-3"
           }`}
         >
           {!isCropRecMode && (
@@ -335,7 +348,7 @@ export default function RecommendationForm({
                   value={value.cropName}
                   onChange={(e) => {
                     const nextCrop = e.target.value;
-                    const matchedPreset = SAMPLE_PRESETS.find(
+                    const matchedPreset = PLANTVILLAGE_SAMPLE_PRESETS.find(
                       (p) => p.cropName === nextCrop
                     );
                     onChange({
@@ -364,10 +377,39 @@ export default function RecommendationForm({
 
           <div className="space-y-1.5">
             <label
+              htmlFor="district-name"
+              className="block text-sm font-semibold text-slate-800 dark:text-slate-200"
+            >
+              {isCropRecMode ? "3. District" : "4. District"}
+            </label>
+            <div className="relative">
+              <MapPin className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-emerald-500 dark:text-[#a3e635]" />
+              <select
+                id="district-name"
+                value={value.district || "Bogra"}
+                onChange={(e) =>
+                  onChange({ ...value, district: e.target.value })
+                }
+                className="w-full appearance-none rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-9 pr-7 text-[15px] font-medium text-slate-900 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 dark:border-white/10 dark:bg-[#0d1620]/90 dark:text-white dark:focus:border-[#a3e635]"
+              >
+                {DISTRICT_OPTIONS.map((dist) => (
+                  <option key={dist} value={dist}>
+                    {dist}
+                  </option>
+                ))}
+              </select>
+              <span className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-slate-400">
+                ▾
+              </span>
+            </div>
+          </div>
+
+          <div className="space-y-1.5">
+            <label
               htmlFor="land-area"
               className="block text-sm font-semibold text-slate-800 dark:text-slate-200"
             >
-              {isCropRecMode ? "3. Land Area (Acre)" : "4. Land Area (Acre)"}
+              {isCropRecMode ? "4. Land Area (Acre)" : "5. Land Area (Acre)"}
             </label>
             <div className="relative">
               <LandPlot className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-emerald-500 dark:text-[#a3e635]" />
@@ -455,7 +497,7 @@ export default function RecommendationForm({
               </div>
             )}
           </div>
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             <CompactNumericField
               id="input-temperature"
               label="Temp (°C)"
@@ -479,17 +521,6 @@ export default function RecommendationForm({
               onChange={(humidity) => onChange({ ...value, humidity })}
             />
             <CompactNumericField
-              id="input-moisture"
-              label="Moisture"
-              icon={Waves}
-              value={value.moisture}
-              step={1}
-              min={0}
-              max={150}
-              showSlider={compact}
-              onChange={(moisture) => onChange({ ...value, moisture })}
-            />
-            <CompactNumericField
               id="input-ph"
               label="pH"
               icon={Gauge}
@@ -510,7 +541,6 @@ export default function RecommendationForm({
               max={500}
               showSlider={compact}
               onChange={(rainfall) => onChange({ ...value, rainfall })}
-              className="col-span-2 sm:col-span-1"
             />
           </div>
         </div>

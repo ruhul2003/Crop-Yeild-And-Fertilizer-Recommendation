@@ -38,20 +38,20 @@ class NPKInput(BaseModel):
 
 class PredictionRequest(BaseModel):
     mode: str = "fertilizer-yield"
-    cropName: str = "Rice"
+    cropName: str = "Tomato"
     district: Optional[str] = "Bogra"
-    soilType: str = "Loamy Soil"
+    soilType: Optional[str] = "Loamy Soil"
     landArea: float = 1.0
     npk: NPKInput
-    temperature: float = 20.0
-    humidity: float = 83.0
-    moisture: float = 101.0
-    ph: float = 6.0
-    rainfall: float = 202.0
+    temperature: float = 25.0
+    humidity: float = 78.0
+    moisture: Optional[float] = None
+    ph: float = 6.4
+    rainfall: float = 130.0
     problemDescription: str = ""
-    imageUrl: str = "/images/sample-rice.jpg"
+    imageUrl: str = ""
     imageName: Optional[str] = None
-    season: Optional[str] = "Kharif"
+    season: Optional[str] = "Rabi"
 
 
 def _load_artifact(filename: str) -> Optional[dict[str, Any]]:
@@ -124,6 +124,19 @@ FALLBACK_CROP_YIELDS: dict[str, tuple[float, float]] = {
     "squash": (9.0, 13.0),
 }
 
+PLANTVILLAGE_NPK_TARGETS: dict[str, dict[str, float]] = {
+    "tomato": {"N": 100.0, "P": 55.0, "K": 90.0, "ph": 6.4},
+    "potato": {"N": 105.0, "P": 60.0, "K": 95.0, "ph": 5.8},
+    "pepper, bell": {"N": 90.0, "P": 50.0, "K": 75.0, "ph": 6.3},
+    "peach": {"N": 45.0, "P": 50.0, "K": 75.0, "ph": 6.4},
+    "cherry": {"N": 40.0, "P": 45.0, "K": 70.0, "ph": 6.5},
+    "strawberry": {"N": 65.0, "P": 45.0, "K": 85.0, "ph": 6.0},
+    "blueberry": {"N": 45.0, "P": 35.0, "K": 45.0, "ph": 5.0},
+    "raspberry": {"N": 55.0, "P": 40.0, "K": 70.0, "ph": 6.0},
+    "soybean": {"N": 25.0, "P": 60.0, "K": 45.0, "ph": 6.4},
+    "squash": {"N": 75.0, "P": 50.0, "K": 75.0, "ph": 6.5},
+}
+
 CROP_GUIDES: dict[str, dict[str, Any]] = {
     "rice": {
         "time": "15–20 Days After Sowing",
@@ -153,31 +166,91 @@ CROP_GUIDES: dict[str, dict[str, Any]] = {
         "time": "20–25 Days After Emergence",
         "apply": "Broadcast evenly before light weeding and hoeing",
         "tip": "Jute grows March–September. Balanced Potassium improves fiber strength and prevents lodging.",
-        "img": "/images/sample-maize.jpg",
+        "img": "/images/sample-maize-leaf.jpg",
     },
     "potato": {
         "time": "At Planting & Earthing Up (30 Days)",
         "apply": "Band placement in furrows below seed tubers",
-        "tip": "Avoid waterlogging and maintain Potassium for uniform tuber size and skin quality.",
-        "img": "/images/sample-maize.jpg",
-    },
-    "wheat": {
-        "time": "20–25 Days After Sowing",
-        "apply": "Broadcast evenly before first crown-root irrigation",
-        "tip": "Split nitrogen application into two doses for stronger tillering and higher grain weight.",
-        "img": "/images/sample-wheat.jpg",
+        "tip": "Avoid waterlogging and maintain Potassium for uniform tuber size and Late/Early Blight resilience.",
+        "img": "/images/sample-potato.jpg",
     },
     "maize": {
         "time": "18–25 Days After Emergence",
         "apply": "Side-dress 5 cm away from plant stems and cover lightly",
-        "tip": "Maintain adequate moisture during silking and tasseling to maximize cob kernel set.",
-        "img": "/images/sample-maize.jpg",
+        "tip": "Maintain adequate moisture during silking and tasseling and scout lower leaves for rust or leaf blight.",
+        "img": "/images/sample-maize-leaf.jpg",
     },
     "tomato": {
-        "time": "14 Days After Transplanting",
+        "time": "14 Days After Transplanting & Flowering",
         "apply": "Apply as ring placement around root drip line",
-        "tip": "Supplement with calcium foliar spray during early fruiting to prevent blossom-end rot.",
-        "img": "/images/sample-maize.jpg",
+        "tip": "Supplement with calcium and potassium during flowering/fruiting; avoid wetting foliage to limit blights and leaf spots.",
+        "img": "/images/sample-tomato.jpg",
+    },
+    "pepper, bell": {
+        "time": "15 Days After Transplanting & Fruit Set",
+        "apply": "Side-dress along drip zone and water immediately",
+        "tip": "Maintain even moisture and balanced calcium/potassium to support pepper fruit set and reduce bacterial spot risk.",
+        "img": "/images/sample-pepper.jpg",
+    },
+    "apple": {
+        "time": "Early Spring Bud Break & Post-Bloom",
+        "apply": "Broadcast under tree canopy drip line and incorporate lightly",
+        "tip": "Prioritize phosphorus and potassium for fruit set and prune canopy airflow to reduce Apple Scab and Black Rot.",
+        "img": "/images/sample-tomato.jpg",
+    },
+    "grape": {
+        "time": "Bud Break & Early Berry Veraison",
+        "apply": "Band apply along vineyard trellis drip row",
+        "tip": "Prioritize potassium over excess nitrogen to avoid overly dense canopy and lower Black Rot / Leaf Blight pressure.",
+        "img": "/images/sample-tomato.jpg",
+    },
+    "orange": {
+        "time": "Pre-Bloom Spring & Post-Monsoon Flush",
+        "apply": "Spread uniformly around feeder-root drip zone",
+        "tip": "Pair NPK with zinc and magnesium foliar nutrition to support citrus leaf chlorophyll and flush vigor.",
+        "img": "/images/sample-pepper.jpg",
+    },
+    "peach": {
+        "time": "Early Spring & Post-Harvest Recovery",
+        "apply": "Broadcast beneath outer canopy drip perimeter",
+        "tip": "Moderate nitrogen avoids excess succulent shoots vulnerable to Peach Bacterial Spot.",
+        "img": "/images/sample-pepper.jpg",
+    },
+    "cherry": {
+        "time": "Early Spring Swell",
+        "apply": "Top-dress around tree drip zone before spring irrigation",
+        "tip": "Keep fertilization moderate to reduce late vegetative growth prone to Powdery Mildew.",
+        "img": "/images/sample-pepper.jpg",
+    },
+    "strawberry": {
+        "time": "At Planting & Early Runner / Bloom Stage",
+        "apply": "Side-dress or drip fertigate around crown root zone",
+        "tip": "Potassium improves berry firmness and helps limit Leaf Scorch damage under humid mornings.",
+        "img": "/images/sample-pepper.jpg",
+    },
+    "blueberry": {
+        "time": "Bud Break & Late Spring Growth",
+        "apply": "Top-dress ammonium-source fertilizer under acid mulch",
+        "tip": "Maintain acidic soil pH (4.5–5.5) and avoid nitrate fertilizers.",
+        "img": "/images/sample-pepper.jpg",
+    },
+    "raspberry": {
+        "time": "Early Spring Primocane Emergence",
+        "apply": "Band along cane row and irrigate gently",
+        "tip": "Split nitrogen in early spring so fruiting canes harden well before autumn.",
+        "img": "/images/sample-pepper.jpg",
+    },
+    "soybean": {
+        "time": "At Sowing (Basal Starter)",
+        "apply": "Band below seed furrow alongside Rhizobium inoculant",
+        "tip": "Nitrogen fixation supplies most N needs; emphasize TSP and MOP for pod fill.",
+        "img": "/images/sample-pepper.jpg",
+    },
+    "squash": {
+        "time": "At Vining & First Female Flower",
+        "apply": "Side-dress 10 cm around vine hills before irrigation",
+        "tip": "Keep balanced potash and wide plant spacing to deter Powdery Mildew.",
+        "img": "/images/sample-pepper.jpg",
     },
 }
 
@@ -205,7 +278,7 @@ def _format_plantvillage_label(raw_label: str) -> tuple[str, str, bool]:
 
     crop_clean = (
         raw_crop.replace("_(including_sour)", "")
-        .replace(",_bell", ", bell")
+        .replace(",_bell", ", Bell")
         .replace("_", " ")
         .strip()
     )
@@ -256,6 +329,8 @@ def _map_to_npk_stat_key(crop_name: str) -> str:
     clean = crop_name.strip().lower()
     if clean in ("aman", "aus", "boro"):
         return "rice"
+    if clean == "grape":
+        return "grapes"
     return clean
 
 
@@ -322,12 +397,16 @@ def _build_climate_features(payload: PredictionRequest, yield_crop: str) -> dict
 
 
 def _compute_fertilizer_from_crop_stats(
-    crop_name: str, payload: PredictionRequest
+    crop_name: str,
+    payload: PredictionRequest,
+    cnn_result: Optional[dict[str, Any]] = None,
 ) -> tuple[int, int, int, str, Optional[str]]:
-    """Compute Urea/TSP/MOP dosages using empirical N, P, K, pH targets from Crop_recommendation.csv."""
+    """Compute Urea/TSP/MOP dosages from Crop_recommendation.csv + PlantVillage agronomy profiles."""
     crop_stats = crop_bundle.get("crop_stats", {}) if crop_bundle else {}
     stat_key = _map_to_npk_stat_key(crop_name)
-    targets = crop_stats.get(stat_key, {"N": 80.0, "P": 45.0, "K": 40.0, "ph": 6.4})
+    targets = crop_stats.get(stat_key) or PLANTVILLAGE_NPK_TARGETS.get(
+        stat_key, {"N": 80.0, "P": 45.0, "K": 40.0, "ph": 6.4}
+    )
 
     target_n = float(targets.get("N", 80.0))
     target_p = float(targets.get("P", 45.0))
@@ -341,12 +420,25 @@ def _compute_fertilizer_from_crop_stats(
     problem_lower = payload.problemDescription.lower()
     has_yellow = any(w in problem_lower for w in ("yellow", "chlorosis", "pale"))
     has_slow = any(w in problem_lower for w in ("slow", "stunt", "weak"))
+    has_disease = bool(cnn_result and not cnn_result["is_healthy"]) or any(
+        w in problem_lower for w in ("spot", "rust", "rot", "blight", "mildew")
+    )
 
-    urea_kg = max(15, round(50 + n_gap * 0.65 + (8 if has_yellow else 0)))
+    urea_kg = max(15, round(50 + n_gap * 0.65 + (8 if has_yellow and not has_disease else 0)))
     tsp_kg = max(10, round(30 + p_gap * 0.60 + (5 if has_slow else 0)))
     mop_kg = max(10, round(20 + k_gap * 0.55))
 
-    if n_gap > 12 and p_gap <= 5:
+    disease_note = None
+    if has_disease:
+        # Avoid excessive vegetative Nitrogen while strengthening Potassium cell-wall defense
+        urea_kg = max(12, round(urea_kg * 0.85))
+        mop_kg = mop_kg + 6
+        if cnn_result and not cnn_result["is_healthy"]:
+            disease_note = (
+                f"Adjusted fertilizer for {cnn_result['condition']}: reduced excess Nitrogen (-15% Urea) and boosted Potassium (+6 kg/ac MOP) to slow lesion spread."
+            )
+
+    if n_gap > 12 and p_gap <= 5 and not has_disease:
         formula = "Urea (High Nitrogen)"
     elif p_gap > 10 and n_gap > 5:
         formula = "DAP + Urea Blend"
@@ -354,17 +446,19 @@ def _compute_fertilizer_from_crop_stats(
         formula = "14-35-14 NPK Complex"
     elif n_gap > 6 and p_gap > 6 and k_gap > 6:
         formula = "17-17-17 Balanced NPK"
-    elif k_gap > 10:
-        formula = "MOP + 20-20 Formula"
+    elif k_gap > 10 or has_disease:
+        formula = "Potash-Enriched NPK (Low-N Stress Care)"
     else:
         formula = "Urea + TSP + MOP"
 
-    ph_note = None
+    ph_note = disease_note
     if abs(float(payload.ph) - target_ph) > 0.9:
-        if payload.ph < target_ph:
-            ph_note = f"Soil pH ({payload.ph}) is acidic for {crop_name} (target ~{target_ph:.1f}); consider agricultural lime."
-        else:
-            ph_note = f"Soil pH ({payload.ph}) is alkaline for {crop_name} (target ~{target_ph:.1f}); add organic compost or gypsum."
+        ph_msg = (
+            f"Soil pH ({payload.ph}) is acidic for {crop_name} (target ~{target_ph:.1f}); consider agricultural lime."
+            if payload.ph < target_ph
+            else f"Soil pH ({payload.ph}) is alkaline for {crop_name} (target ~{target_ph:.1f}); add organic compost or gypsum."
+        )
+        ph_note = f"{disease_note} {ph_msg}" if disease_note else ph_msg
 
     return urea_kg, tsp_kg, mop_kg, formula, ph_note
 
@@ -470,17 +564,21 @@ def predict(payload: PredictionRequest) -> dict[str, Any]:
 
     # 3. Fertilizer recommendation
     urea_kg, tsp_kg, mop_kg, formula_label, ph_note = (
-        _compute_fertilizer_from_crop_stats(display_crop, payload)
+        _compute_fertilizer_from_crop_stats(display_crop, payload, cnn_result=cnn_result)
     )
     if fertilizer_bundle is not None:
         fert_row = pd.DataFrame(
             [
                 {
-                    "Soil Type": payload.soilType,
+                    "Soil Type": payload.soilType or "Loamy Soil",
                     "Crop Type": display_crop,
                     "Temperature": payload.temperature,
                     "Humidity": payload.humidity,
-                    "Moisture": payload.moisture,
+                    "Moisture": (
+                        payload.moisture
+                        if payload.moisture is not None
+                        else min(100.0, payload.humidity * 0.85)
+                    ),
                     "Nitrogen": payload.npk.n,
                     "Potassium": payload.npk.k,
                     "Phosphorus": payload.npk.p,

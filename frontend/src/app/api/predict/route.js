@@ -1,4 +1,6 @@
 import { NextResponse } from "next/server";
+import { readFile } from "fs/promises";
+import path from "path";
 
 export async function POST(request) {
   try {
@@ -11,13 +13,42 @@ export async function POST(request) {
       );
     }
 
+    const originalImageUrl = body.imageUrl;
+    const outboundBody = { ...body };
+
+    // Resolve local /images/* sample presets so PlantVillage CNN analyzes them on the backend
+    if (
+      typeof originalImageUrl === "string" &&
+      originalImageUrl.startsWith("/images/") &&
+      !originalImageUrl.includes("..")
+    ) {
+      try {
+        const publicImgPath = path.join(
+          process.cwd(),
+          "public",
+          originalImageUrl.replace(/^\/+/, "")
+        );
+        const imgBuffer = await readFile(publicImgPath);
+        const ext = path.extname(publicImgPath).toLowerCase();
+        const mime =
+          ext === ".png"
+            ? "image/png"
+            : ext === ".webp"
+            ? "image/webp"
+            : "image/jpeg";
+        outboundBody.imageUrl = `data:${mime};base64,${imgBuffer.toString("base64")}`;
+      } catch {
+        // Ignore if sample file cannot be read; backend handles gracefully
+      }
+    }
+
     const pythonApiUrl =
       process.env.PYTHON_MODEL_API_URL || "http://127.0.0.1:8000/predict";
 
     const upstream = await fetch(pythonApiUrl, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
+      body: JSON.stringify(outboundBody),
     });
 
     if (!upstream.ok) {
@@ -33,6 +64,12 @@ export async function POST(request) {
     }
 
     const data = await upstream.json();
+    if (
+      typeof originalImageUrl === "string" &&
+      originalImageUrl.startsWith("/images/")
+    ) {
+      data.imageUrl = originalImageUrl;
+    }
     return NextResponse.json({ ...data, modelSource: "python-api" });
   } catch {
     return NextResponse.json(

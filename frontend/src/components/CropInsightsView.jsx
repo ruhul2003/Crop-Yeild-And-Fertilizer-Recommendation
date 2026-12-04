@@ -2,20 +2,35 @@
 
 import React, { useState } from "react";
 import { BarChart3, FlaskConical, Sprout, Droplets } from "lucide-react";
-import { CROP_OPTIONS, CROP_PROFILES } from "@/lib/cropEngine";
+import { CROP_OPTIONS, getCropProfile } from "@/lib/cropEngine";
 
-const SOIL_YIELD_BENCHMARKS = [
-  { soil: "Loamy Soil", score: 100, note: "Optimal drainage & nutrient retention" },
-  { soil: "Black Soil", score: 98, note: "High moisture capacity & mineral rich" },
-  { soil: "Silt Soil", score: 97, note: "Fertile alluvial texture" },
-  { soil: "Clay Soil", score: 94, note: "Slow drainage; needs aeration" },
-  { soil: "Peaty Soil", score: 91, note: "Rich organic matter; monitor pH" },
-  { soil: "Sandy Soil", score: 87, note: "Fast leaching; split fertilizer doses" },
+const DATASET_MODEL_BENCHMARKS = [
+  {
+    soil: "MobileNetV3-Small (PlantVillage CNN)",
+    score: 99,
+    note: "98.78% Val Acc across 54,305 leaf images (14 crops, 38 classes)",
+  },
+  {
+    soil: "Random Forest (Crop Recommendation)",
+    score: 100,
+    note: "99.55% Test Acc across 2,200 NPK & climate records (22 crops)",
+  },
+  {
+    soil: "SVM (SVR) (Bangladesh Yield)",
+    score: 99,
+    note: "0.9871 R² (RMSE 0.2259) across 12,800 rows (64 districts, 5 crops)",
+  },
+  {
+    soil: "K-Means Climate Zones (k=6)",
+    score: 88,
+    note: "0.3935 Silhouette clustering Bangladesh districts (1984-2023)",
+  },
 ];
 
 export default function CropInsightsView({ currentCrop, currentNpk }) {
-  const [selectedCrop, setSelectedCrop] = useState(currentCrop);
-  const profile = CROP_PROFILES[selectedCrop];
+  const [selectedCrop, setSelectedCrop] = useState(currentCrop || "Tomato");
+
+  const profile = getCropProfile(selectedCrop);
 
   const nutrients = [
     {
@@ -156,16 +171,16 @@ export default function CropInsightsView({ currentCrop, currentNpk }) {
             <div className="flex items-center gap-2">
               <Sprout className="h-4 w-4 text-emerald-600 dark:text-[#a3e635]" />
               <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-                Soil Type Yield Efficiency Index
+                Trained Dataset & Model Benchmarks
               </h3>
             </div>
             <span className="text-xs text-slate-500 dark:text-slate-400">
-              Relative %
+              Score / R² %
             </span>
           </div>
 
           <div className="space-y-3.5">
-            {SOIL_YIELD_BENCHMARKS.map((item) => (
+            {DATASET_MODEL_BENCHMARKS.map((item) => (
               <div key={item.soil} className="space-y-1">
                 <div className="flex items-center justify-between text-xs">
                   <span className="font-semibold text-slate-800 dark:text-slate-200">
@@ -211,7 +226,7 @@ export default function CropInsightsView({ currentCrop, currentNpk }) {
             </thead>
             <tbody className="divide-y divide-slate-200 dark:divide-white/5">
               {CROP_OPTIONS.map((crop) => {
-                const p = CROP_PROFILES[crop];
+                const p = getCropProfile(crop);
                 return (
                   <tr
                     key={crop}

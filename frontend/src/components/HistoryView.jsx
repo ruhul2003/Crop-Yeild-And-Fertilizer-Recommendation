@@ -16,7 +16,9 @@ export default function HistoryView({
     if (!q) return true;
     return (
       item.cropIdentified.toLowerCase().includes(q) ||
-      item.inputSnapshot.soilType.toLowerCase().includes(q) ||
+      (item.inputSnapshot.district || item.inputSnapshot.soilType || "")
+        .toLowerCase()
+        .includes(q) ||
       item.plantHealth.toLowerCase().includes(q)
     );
   });
@@ -104,7 +106,7 @@ export default function HistoryView({
                 <div className="space-y-3 p-4 text-xs">
                   <div className="flex items-center justify-between text-slate-500 dark:text-slate-400">
                     <span>
-                      {item.inputSnapshot.soilType} •{" "}
+                      {item.inputSnapshot.district || item.inputSnapshot.soilType || "Bogra District"} •{" "}
                       {item.inputSnapshot.landArea} Acre
                     </span>
                     <span>

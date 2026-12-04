@@ -238,9 +238,11 @@ function ResultDetails({ result, error, compact }) {
         <span className="rounded-lg border border-emerald-400/20 bg-black/20 px-2.5 py-1">
           Humidity: {result.inputSnapshot.humidity}%
         </span>
-        <span className="rounded-lg border border-emerald-400/20 bg-black/20 px-2.5 py-1">
-          Moisture: {result.inputSnapshot.moisture}
-        </span>
+        {result.inputSnapshot.district && (
+          <span className="rounded-lg border border-emerald-400/20 bg-black/20 px-2.5 py-1">
+            District: {result.inputSnapshot.district}
+          </span>
+        )}
         <span className="rounded-lg border border-emerald-400/20 bg-black/20 px-2.5 py-1">
           pH: {result.inputSnapshot.ph}
         </span>
