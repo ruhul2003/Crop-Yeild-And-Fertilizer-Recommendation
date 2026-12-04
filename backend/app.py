@@ -12,7 +12,7 @@ import joblib
 import numpy as np
 import onnxruntime as ort
 import pandas as pd
-from PIL import Image
+from PIL import Image, ImageOps
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
@@ -180,6 +180,12 @@ CROP_GUIDES: dict[str, dict[str, Any]] = {
         "tip": "Maintain adequate moisture during silking and tasseling and scout lower leaves for rust or leaf blight.",
         "img": "/images/sample-maize-leaf.jpg",
     },
+    "corn (maize)": {
+        "time": "18–25 Days After Emergence",
+        "apply": "Side-dress 5 cm away from plant stems and cover lightly",
+        "tip": "Maintain adequate moisture during silking and tasseling and scout lower leaves for rust or leaf blight.",
+        "img": "/images/sample-maize-leaf.jpg",
+    },
     "tomato": {
         "time": "14 Days After Transplanting & Flowering",
         "apply": "Apply as ring placement around root drip line",
@@ -255,17 +261,21 @@ CROP_GUIDES: dict[str, dict[str, Any]] = {
 }
 
 
-def _preprocess_image_for_cnn(image_bytes: bytes) -> np.ndarray:
+def _preprocess_image_for_cnn(image_bytes: bytes, pad_neutral: bool = False) -> np.ndarray:
     with Image.open(BytesIO(image_bytes)) as img:
         rgb = img.convert("RGB")
-        # Resize shorter side to 256 while preserving aspect ratio, then center-crop 224x224
-        w, h = rgb.size
-        scale = 256.0 / min(w, h)
-        new_w, new_h = max(224, int(round(w * scale))), max(224, int(round(h * scale)))
-        resized = rgb.resize((new_w, new_h), Image.Resampling.BILINEAR)
-        left = (new_w - 224) // 2
-        top = (new_h - 224) // 2
-        cropped = resized.crop((left, top, left + 224, top + 224))
+        if pad_neutral:
+            # Frame zoomed close-ups on a neutral studio background matching PlantVillage framing
+            cropped = ImageOps.expand(rgb.resize((160, 160), Image.Resampling.BILINEAR), border=32, fill=(140, 136, 130))
+        else:
+            # Resize shorter side to 256 while preserving aspect ratio, then center-crop 224x224
+            w, h = rgb.size
+            scale = 256.0 / min(w, h)
+            new_w, new_h = max(224, int(round(w * scale))), max(224, int(round(h * scale)))
+            resized = rgb.resize((new_w, new_h), Image.Resampling.BILINEAR)
+            left = (new_w - 224) // 2
+            top = (new_h - 224) // 2
+            cropped = resized.crop((left, top, left + 224, top + 224))
         arr = np.asarray(cropped, dtype=np.float32) / 255.0
         chw = np.transpose(arr, (2, 0, 1))[None, ...]
         return (chw - IMAGENET_MEAN) / IMAGENET_STD
@@ -282,8 +292,8 @@ def _format_plantvillage_label(raw_label: str) -> tuple[str, str, bool]:
         .replace("_", " ")
         .strip()
     )
-    if crop_clean.lower() == "corn (maize)":
-        crop_clean = "Maize"
+    if crop_clean.lower() in ("corn (maize)", "maize", "corn"):
+        crop_clean = "Corn (Maize)"
 
     cond_clean = raw_cond.replace("_", " ").strip()
     is_healthy = cond_clean.lower() == "healthy"
@@ -291,26 +301,149 @@ def _format_plantvillage_label(raw_label: str) -> tuple[str, str, bool]:
     return crop_clean, cond_display, is_healthy
 
 
-def _predict_leaf_image(image_url: str) -> Optional[dict[str, Any]]:
+def _canonical_pv_crop(crop_name: str) -> str:
+    clean = (crop_name or "").strip().lower()
+    if clean in ("corn", "maize", "corn (maize)"):
+        return "corn (maize)"
+    if clean in ("grapes", "grape"):
+        return "grape"
+    if clean in ("pepper", "pepper, bell", "bell pepper"):
+        return "pepper, bell"
+    return clean
+
+
+PLANTVILLAGE_CROP_INDICES: dict[str, list[int]] = {}
+for _idx, _cls in enumerate(cnn_classes):
+    _c_name, _, _ = _format_plantvillage_label(_cls)
+    PLANTVILLAGE_CROP_INDICES.setdefault(_canonical_pv_crop(_c_name), []).append(_idx)
+
+
+def _predict_leaf_image(
+    image_url: str, selected_crop: Optional[str] = None
+) -> Optional[dict[str, Any]]:
     if cnn_session is None or not image_url.startswith("data:image/"):
         return None
     try:
         _, b64_data = image_url.split(",", 1)
         image_bytes = base64.b64decode(b64_data)
-        tensor = _preprocess_image_for_cnn(image_bytes)
+        tensor = _preprocess_image_for_cnn(image_bytes, pad_neutral=False)
         logits = cnn_session.run(["logits"], {"input": tensor})[0][0]
         exp_logits = np.exp(logits - np.max(logits))
         probs = exp_logits / np.sum(exp_logits)
         top_idx = int(np.argmax(probs))
-        confidence = int(round(float(probs[top_idx]) * 100))
-        raw_label = cnn_classes[top_idx]
-        crop_clean, cond_display, is_healthy = _format_plantvillage_label(raw_label)
+        global_conf = int(round(float(probs[top_idx]) * 100))
+        global_max_logit = float(logits[top_idx])
+        global_entropy = float(-np.sum(probs * np.log(probs + 1e-9)))
+        global_in_domain = global_max_logit >= 6.8 and global_entropy <= 1.05
+        global_raw = cnn_classes[top_idx]
+        global_crop, global_cond, global_is_healthy = _format_plantvillage_label(global_raw)
+
+        crop_choice = (selected_crop or "").strip()
+        is_auto = (not crop_choice) or crop_choice.lower().startswith("auto-detect")
+
+        if is_auto:
+            if not global_in_domain:
+                return {
+                    "raw_label": global_raw,
+                    "crop": "Uncertain Leaf",
+                    "condition": "Uncertain (Select Crop Type)",
+                    "is_healthy": True,
+                    "uncertain": True,
+                    "confidence": min(65, global_conf),
+                    "note": (
+                        f"Leaf image differs from PlantVillage full-leaf framing (logit {global_max_logit:.1f}). "
+                        "Select your exact crop in '3. Crop Type' for accurate disease screening."
+                    ),
+                }
+            return {
+                "raw_label": global_raw,
+                "crop": global_crop,
+                "condition": global_cond,
+                "is_healthy": global_is_healthy,
+                "uncertain": False,
+                "confidence": global_conf,
+                "note": f"Leaf Image CNN ({global_conf}%): {global_crop} — {global_cond}.",
+            }
+
+        pv_key = _canonical_pv_crop(crop_choice)
+        crop_indices = PLANTVILLAGE_CROP_INDICES.get(pv_key, [])
+
+        # Non-PlantVillage crop selected (e.g., Rice, Aman, Boro, Banana, Mango)
+        if not crop_indices:
+            return {
+                "raw_label": global_raw,
+                "crop": crop_choice,
+                "condition": None,
+                "is_healthy": True,
+                "uncertain": True,
+                "confidence": 92,
+                "note": (
+                    f"Crop kept as {crop_choice}. Visual Leaf CNN is trained on 14 PlantVillage crops "
+                    f"and does not cover {crop_choice}."
+                ),
+            }
+
+        # Single-class PlantVillage crop (cannot grade Healthy vs Diseased via CNN alone)
+        if len(crop_indices) == 1:
+            return {
+                "raw_label": cnn_classes[crop_indices[0]],
+                "crop": crop_choice,
+                "condition": None,
+                "is_healthy": True,
+                "uncertain": True,
+                "confidence": 90,
+                "note": (
+                    f"Crop kept as {crop_choice}. PlantVillage includes only 1 reference class for {crop_choice}; "
+                    "add symptom notes if spots or mildew are visible."
+                ),
+            }
+
+        # Multi-class PlantVillage crop: constrain CNN to the selected crop's own classes
+        crop_logits = logits[crop_indices]
+        used_padded = False
+        if float(np.max(crop_logits)) < -1.0:
+            tensor_pad = _preprocess_image_for_cnn(image_bytes, pad_neutral=True)
+            logits_pad = cnn_session.run(["logits"], {"input": tensor_pad})[0][0]
+            crop_logits_pad = logits_pad[crop_indices]
+            if float(np.max(crop_logits_pad)) > float(np.max(crop_logits)):
+                crop_logits = crop_logits_pad
+                used_padded = True
+
+        best_local_logit = float(np.max(crop_logits))
+        best_k = int(np.argmax(crop_logits))
+        best_idx = crop_indices[best_k]
+        crop_exp = np.exp(crop_logits - np.max(crop_logits))
+        crop_probs = crop_exp / np.sum(crop_exp)
+        within_conf = int(round(float(crop_probs[best_k]) * 100))
+        sel_raw = cnn_classes[best_idx]
+        _, sel_cond, sel_is_healthy = _format_plantvillage_label(sel_raw)
+
+        # If image does not visually match any class of the chosen crop at all
+        if best_local_logit < -2.0:
+            extra_hint = (
+                f" Photo visually resembled {global_crop} ({global_conf}%); switch 'Crop Type' to 'Auto-Detect' if unintended."
+                if global_in_domain and _canonical_pv_crop(global_crop) != pv_key
+                else " Try photographing the full single leaf against a plain background."
+            )
+            return {
+                "raw_label": sel_raw,
+                "crop": crop_choice,
+                "condition": "Unclear Photo Match",
+                "is_healthy": True,
+                "uncertain": True,
+                "confidence": min(68, within_conf),
+                "note": f"Crop kept as {crop_choice}, but the leaf photo scored low ({best_local_logit:.1f}) against {crop_choice} classes.{extra_hint}",
+            }
+
+        framing_tag = " (close-up framed)" if used_padded else ""
         return {
-            "raw_label": raw_label,
-            "crop": crop_clean,
-            "condition": cond_display,
-            "is_healthy": is_healthy,
-            "confidence": confidence,
+            "raw_label": sel_raw,
+            "crop": crop_choice,
+            "condition": sel_cond,
+            "is_healthy": sel_is_healthy,
+            "uncertain": False,
+            "confidence": within_conf,
+            "note": f"Leaf Image CNN{framing_tag} ({within_conf}% within {crop_choice}): {crop_choice} — {sel_cond}.",
         }
     except Exception:
         return None
@@ -329,6 +462,8 @@ def _map_to_npk_stat_key(crop_name: str) -> str:
     clean = crop_name.strip().lower()
     if clean in ("aman", "aus", "boro"):
         return "rice"
+    if clean in ("corn", "corn (maize)"):
+        return "maize"
     if clean == "grape":
         return "grapes"
     return clean
@@ -420,9 +555,11 @@ def _compute_fertilizer_from_crop_stats(
     problem_lower = payload.problemDescription.lower()
     has_yellow = any(w in problem_lower for w in ("yellow", "chlorosis", "pale"))
     has_slow = any(w in problem_lower for w in ("slow", "stunt", "weak"))
-    has_disease = bool(cnn_result and not cnn_result["is_healthy"]) or any(
-        w in problem_lower for w in ("spot", "rust", "rot", "blight", "mildew")
-    )
+    has_disease = bool(
+        cnn_result
+        and not cnn_result["is_healthy"]
+        and not cnn_result.get("uncertain", False)
+    ) or any(w in problem_lower for w in ("spot", "rust", "rot", "blight", "mildew"))
 
     urea_kg = max(15, round(50 + n_gap * 0.65 + (8 if has_yellow and not has_disease else 0)))
     tsp_kg = max(10, round(30 + p_gap * 0.60 + (5 if has_slow else 0)))
@@ -505,7 +642,7 @@ def predict(payload: PredictionRequest) -> dict[str, Any]:
     confidence = 96
 
     # 0. PlantVillage ONNX CNN leaf analysis when user uploads a custom photo
-    cnn_result = _predict_leaf_image(payload.imageUrl)
+    cnn_result = _predict_leaf_image(payload.imageUrl, payload.cropName)
 
     # 1. Crop Recommendation Model (trained on Crop_recommendation.csv)
     if payload.mode == "crop-recommendation" and crop_bundle is not None:
@@ -524,11 +661,19 @@ def predict(payload: PredictionRequest) -> dict[str, Any]:
         encoder = crop_bundle["encoder"]
         pred_idx = int(pipe.predict(clf_row)[0])
         display_crop = str(encoder.inverse_transform([pred_idx])[0]).title()
+        if display_crop.lower() == "maize":
+            display_crop = "Corn (Maize)"
         if hasattr(pipe, "predict_proba"):
             confidence = int(round(float(pipe.predict_proba(clf_row).max()) * 100))
     elif cnn_result is not None:
-        display_crop = cnn_result["crop"]
+        if cnn_result["crop"] == "Uncertain Leaf" and crop_bundle is not None:
+            # Keep fallback readable when auto-detect encounters an unfamiliar image
+            display_crop = "Uncertain Leaf"
+        else:
+            display_crop = cnn_result["crop"]
         confidence = cnn_result["confidence"]
+    elif display_crop.lower().startswith("auto-detect"):
+        display_crop = "Tomato"
 
     # 2. Crop Yield Regression Model (trained SVR on 12,800-row Bangladesh dataset)
     yield_crop = _map_to_yield_crop(display_crop, payload.season)
@@ -605,17 +750,19 @@ def predict(payload: PredictionRequest) -> dict[str, Any]:
     plant_health = "Healthy"
     cnn_note = None
     if cnn_result is not None:
-        plant_health = (
-            "Healthy"
-            if cnn_result["is_healthy"]
-            else cnn_result["condition"]
-        )
-        cnn_note = (
-            f"Leaf Image CNN ({cnn_result['confidence']}%): "
-            f"{cnn_result['crop']} — {cnn_result['condition']}."
-        )
-        # Apply a slight yield stress factor if CNN detects leaf disease
-        if not cnn_result["is_healthy"]:
+        cnn_note = cnn_result.get("note")
+        if cnn_result.get("condition"):
+            plant_health = (
+                "Healthy"
+                if cnn_result["is_healthy"] and not cnn_result.get("uncertain", False)
+                else cnn_result["condition"]
+            )
+        elif any(w in problem_lower for w in ("spot", "rust", "rot", "blight", "mildew")):
+            plant_health = "Moderate Stress"
+        elif any(w in problem_lower for w in ("yellow", "slow", "stunt", "pale")):
+            plant_health = "Nutrient Deficient"
+        # Apply yield stress factor only on genuine high-confidence disease predictions
+        if not cnn_result["is_healthy"] and not cnn_result.get("uncertain", False):
             yield_min = round(max(0.1, yield_min * 0.90), 2)
             yield_max = round(max(yield_min, yield_max * 0.92), 2)
     elif any(w in problem_lower for w in ("spot", "rust", "rot", "blight")):

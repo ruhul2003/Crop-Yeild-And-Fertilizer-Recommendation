@@ -19,6 +19,7 @@ import {
   Gauge,
 } from "lucide-react";
 import {
+  AUTO_DETECT_CROP_OPTION,
   CROP_OPTIONS,
   DISTRICT_OPTIONS,
   PLANTVILLAGE_SAMPLE_PRESETS,
@@ -362,6 +363,9 @@ export default function RecommendationForm({
                   }}
                   className="w-full appearance-none rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-9 pr-7 text-[15px] font-medium text-slate-900 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 dark:border-white/10 dark:bg-[#0d1620]/90 dark:text-white dark:focus:border-[#a3e635]"
                 >
+                  <option value={AUTO_DETECT_CROP_OPTION}>
+                    {AUTO_DETECT_CROP_OPTION}
+                  </option>
                   {CROP_OPTIONS.map((crop) => (
                     <option key={crop} value={crop}>
                       {crop}

@@ -1,7 +1,9 @@
+export const AUTO_DETECT_CROP_OPTION = "Auto-Detect (From Leaf Image)";
+
 export const PLANTVILLAGE_CROPS = [
   "Tomato",
   "Potato",
-  "Maize",
+  "Corn (Maize)",
   "Pepper, Bell",
   "Apple",
   "Grape",
@@ -21,7 +23,7 @@ export const CROP_OPTIONS = [
   // PlantVillage Leaf CNN Crops (14)
   "Tomato",
   "Potato",
-  "Maize",
+  "Corn (Maize)",
   "Pepper, Bell",
   "Apple",
   "Grape",
@@ -506,8 +508,8 @@ export const PLANTVILLAGE_SAMPLE_PRESETS = [
   },
   {
     id: "maize",
-    label: "Maize (Common Rust)",
-    cropName: "Maize",
+    label: "Corn / Maize (Common Rust)",
+    cropName: "Corn (Maize)",
     district: "Dinajpur",
     imageUrl: "/images/sample-maize-leaf.jpg",
     defaultNpk: { n: 80, p: 48, k: 22 },
@@ -555,7 +557,7 @@ export const DATASET_CROP_PROFILES = {
     plantVillageClasses: 3,
     tip: "Covered by both PlantVillage (Early Blight, Late Blight, Healthy) and the Bangladesh Yield SVR model. Potassium supports tuber bulking and lowers Late Blight susceptibility.",
   },
-  Maize: {
+  "Corn (Maize)": {
     idealNpk: { n: 78, p: 48, k: 20 },
     optimalPh: [5.6, 7.0],
     optimalTemp: [18, 27],
@@ -798,7 +800,9 @@ export const DATASET_CROP_PROFILES = {
 };
 
 export function getCropProfile(cropName) {
-  const base = DATASET_CROP_PROFILES[cropName] || {
+  const normalizedName =
+    cropName === "Maize" || cropName === "Corn" ? "Corn (Maize)" : cropName;
+  const base = DATASET_CROP_PROFILES[normalizedName] || {
     idealNpk: { n: 70, p: 45, k: 45 },
     optimalPh: [5.8, 7.2],
     optimalTemp: [20, 30],

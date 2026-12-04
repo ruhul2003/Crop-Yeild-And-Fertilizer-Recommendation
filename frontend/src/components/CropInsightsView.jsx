@@ -28,7 +28,12 @@ const DATASET_MODEL_BENCHMARKS = [
 ];
 
 export default function CropInsightsView({ currentCrop, currentNpk }) {
-  const [selectedCrop, setSelectedCrop] = useState(currentCrop || "Tomato");
+  const initialCrop = CROP_OPTIONS.includes(currentCrop)
+    ? currentCrop
+    : currentCrop === "Maize"
+    ? "Corn (Maize)"
+    : "Tomato";
+  const [selectedCrop, setSelectedCrop] = useState(initialCrop);
 
   const profile = getCropProfile(selectedCrop);
 
